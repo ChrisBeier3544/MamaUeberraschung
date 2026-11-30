@@ -205,7 +205,17 @@ const Extras = (() => {
     { id: "game2", text: "Spiele heute 2 Runden in der Spielecke.", type: "games", goal: 2, reward: 15 },
   ];
   const today = () => { const k = dkey(); if (!st.daily[k]) st.daily[k] = { c: {}, claimed: false }; return st.daily[k]; };
-  const taskOfDay = () => TASKS[seedOf(dkey() + "x") % TASKS.length];
+  // nur machbare Aufgaben: vor dem 1.12. kein Rätsel, und keine Tiersuche, wenn die 7 Vorgeschmack-Tiere schon gefunden sind.
+  // Die Aufgabe wird am Tag einmal festgelegt und wechselt dann nicht mehr.
+  const taskOfDay = () => {
+    const t = today(), fixed = t.task && TASKS.find((x) => x.id === t.task);
+    if (fixed) return fixed;
+    const pre = dayNum() === 0, full = typeof Animals !== "undefined" && Animals.foundCount() >= 7;
+    const pool = TASKS.filter((x) => !(pre && x.type === "door") && !(pre && x.type === "found" && full));
+    const pick = pool[seedOf(dkey() + "x") % pool.length];
+    t.task = pick.id; save();
+    return pick;
+  };
 
   /* ================= Zähler & Tagebuch ================= */
   function track(type, n = 1, detail, o = {}) {
