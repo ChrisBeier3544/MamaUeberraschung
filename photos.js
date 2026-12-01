@@ -236,6 +236,7 @@ const Photos = (() => {
 
   function show(v, opts = {}) {
     queue.push([v, opts]);
+    if (busy && !document.querySelector(".photo-wrap")) busy = false; // Polaroid ist ohne Schließen verschwunden
     if (!busy) next();
   }
   function next() {
@@ -255,8 +256,8 @@ const Photos = (() => {
       H.el("div", { class: "pola-cap" }, H.el("b", { text: v.name + ": " }), caption(v)),
       H.el("div", { class: "pola-meta" }, H.el("span", { text: Animals.desc(v) }), H.el("span", { text: opts.replay ? "" : today() })),
       v.rarity !== "haeufig" ? H.el("div", { class: "pola-sticker r-" + v.rarity, text: rarity.label }) : null);
-    const btn = H.el("button", { class: "btn btn-green", text: opts.replay ? "Zurück zum Album" : "Ins Album kleben" });
-    const wrap = H.el("div", { class: "pola-wrap", role: "dialog", "aria-label": "Foto von " + v.name }, card, btn);
+    const btn = H.el("button", { class: "btn btn-green", text: opts.again ? "Schön, dich wiederzusehen!" : opts.replay ? "Zurück zum Album" : "Ins Album kleben" });
+    const wrap = H.el("div", { class: "pola-wrap photo-wrap", role: "dialog", "aria-label": "Foto von " + v.name }, card, btn);
     document.body.append(wrap);
     let gone = false, timer;
     const close = () => {
@@ -268,7 +269,8 @@ const Photos = (() => {
         ? card.animate([{ opacity: 1 }, { opacity: 0, transform: "scale(.9) rotate(var(--rot))" }], { duration: 250 })
         : card.animate([{ transform: "rotate(var(--rot))" }, { transform: `translate(${b.left + b.width / 2 - r.left - r.width / 2}px, ${b.top + b.height / 2 - r.top - r.height / 2}px) scale(.08) rotate(30deg)`, opacity: 0.4 }], { duration: 600, easing: "cubic-bezier(.5,0,.3,1)" });
       wrap.classList.add("closing");
-      anim.onfinish = () => { wrap.remove(); setTimeout(next, 200); };
+      let done = false; const finish = () => { if (done) return; done = true; wrap.remove(); setTimeout(next, 200); };
+      anim.onfinish = finish; setTimeout(finish, 1500); // falls die Animation nicht zu Ende läuft (z. B. Bildschirm aus)
     };
     btn.onclick = (e) => { e.stopPropagation(); H.sfx.pop(); close(); };
     wrap.onclick = (e) => { if (e.target === wrap) close(); };
