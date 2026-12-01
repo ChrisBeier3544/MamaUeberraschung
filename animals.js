@@ -490,7 +490,8 @@ const Animals = (() => {
     if (isNew && preDecember() && found.size === PRE_MAX) setTimeout(() => H.notify("Das waren die ersten Tiere – ein kleiner Vorgeschmack! Ab dem 1. Dezember ziehen viele weitere ein.", 6500), 4000);
     if (isNew && v.rarity === "sehrselten") { H.burst(r.left + r.width / 2, r.top, ["💜", "✨", "⭐"], 18, 140); [784, 988, 1175].forEach((f, i) => s.tone(f, 0.2, "triangle", 0.15, null, 0.5 + i * 0.1)); }
     if (isNew && v.rarity === "legendaer") { setTimeout(() => { H.confetti(["👑", "✨", "⭐", "💛", "🎉"], 80); s.jingle(); }, 700); }
-    if (!isNew) H.toast(`${v.name} wohnt schon im Gehege – zurückgebeamt 👋`);
+    // schon gefundenes Tier: kurzes Wiedersehen mit seinem Polaroid (ohne Taler)
+    if (!isNew) { H.toast(`${v.name} wohnt schon in deinem Gehege – schön, dass ihr euch wiederseht!`, 2600); if (typeof Photos !== "undefined") setTimeout(() => Photos.show(v, { replay: true, again: true }), 650); }
     if (isNew && found.size === VARIANTS.length) setTimeout(() => { H.confetti(); H.sfx.jingle(); H.toast("🏆 Alle 100 Tiere gefunden! Das Gehege ist komplett!", 6000); }, 1400);
   }
 
