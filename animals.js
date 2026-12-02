@@ -423,15 +423,27 @@ const Animals = (() => {
   // Vom 28.11. bis 30.11. nur ein kleiner Vorgeschmack: höchstens 7 Tiere, und die zeigen sich nur selten
   const PRE_MAX = 7;
   const preDecember = () => typeof CONFIG !== "undefined" && !App.preview && new Date() < new Date(CONFIG.year, 11, 1);
+  /* ---------- Ausbrecher: schon gefundene Tiere büxen nur selten aus ---------- */
+  const ESCAPE_W = 0.12, ESCAPE_MAX = 3, ESC_KEY = "mama-ausbrecher-" + (typeof CONFIG !== "undefined" ? CONFIG.year : "x");
+  const escKey = () => { const d = new Date(); return `${d.getMonth() + 1}-${d.getDate()}`; };
+  const escapesToday = () => { try { return (JSON.parse(localStorage.getItem(ESC_KEY) || "{}")[escKey()]) || 0; } catch (e) { return 0; } };
+  const countEscape = () => { try { const o = JSON.parse(localStorage.getItem(ESC_KEY) || "{}"); o[escKey()] = (o[escKey()] || 0) + 1; localStorage.setItem(ESC_KEY, JSON.stringify(o)); } catch (e) {} };
+  // Ausbrecher erkennt man am Schild "Ausgebüxt!"
+  function markEscapee(div, v) {
+    if (!found.has(v.id)) return;
+    div.classList.add("escapee"); countEscape();
+    div.querySelector(".w-in")?.append(H.el("span", { class: "esc-tag", text: "Ausgebüxt!" }));
+  }
   function pickVariant() {
     if (preDecember()) {
       if (found.size >= PRE_MAX || onScreen.size >= 1 || Math.random() > 0.12) return null;
       const fresh = VARIANTS.filter((v) => !found.has(v.id) && available(v) && v.rarity !== "legendaer" && v.rarity !== "mythisch");
       return fresh.length ? H.pick(fresh) : null;
     }
-    const pool = VARIANTS.filter((v) => !onScreen.has(v.id) && available(v) && v.rarity !== "mythisch");
+    const capped = escapesToday() >= ESCAPE_MAX;
+    const pool = VARIANTS.filter((v) => !onScreen.has(v.id) && available(v) && v.rarity !== "mythisch" && !(capped && found.has(v.id)));
     if (!pool.length) return null;
-    const wt = (v) => RARITY[v.rarity].w * (found.has(v.id) ? 1 : UNFOUND_BOOST);
+    const wt = (v) => RARITY[v.rarity].w * (found.has(v.id) ? ESCAPE_W : UNFOUND_BOOST);
     let t = Math.random() * pool.reduce((n, v) => n + wt(v), 0), v = pool[pool.length - 1];
     for (const c of pool) { t -= wt(c); if (t <= 0) { v = c; break; } }
     return v;
@@ -452,16 +464,36 @@ const Animals = (() => {
     const bottom = Math.floor(Math.random() * 34);
     const div = H.el("div", { class: "walker r-" + v.rarity + (ltr ? "" : " rtl"), style: `bottom:${bottom}px;z-index:${60 - bottom};--from:${ltr ? -w - 10 : innerWidth + 10}px;--to:${ltr ? innerWidth + 10 : -w - 10}px;animation-duration:${dur}s`, title: "Klick mich!" });
     div.innerHTML = `<div class="w-in">${svg(v, { walk: true, width: w })}</div>`;
-    legendFx(div.querySelector(".w-in"), v);
+    legendFx(div.querySelector(".w-in"), v); markEscapee(div, v);
     onScreen.add(v.id);
     div.addEventListener("animationend", (e) => { if (e.target === div) { div.remove(); onScreen.delete(v.id); } });
     div.addEventListener("click", (e) => { e.stopPropagation(); teleport(div, v); });
     box.append(div);
   }
 
+  // ausgebüxtes Tier zurück ins Gehege bringen – anders als das Finden eines neuen Tiers
+  function bringHome(div, v) {
+    const r = div.getBoundingClientRect();
+    if (div.classList.contains("walker")) { div.style.left = r.left + "px"; div.style.animation = "none"; }
+    hiders.delete(div);
+    div.classList.add("homing");
+    const s = H.sfx;
+    [523, 659, 784].forEach((f, i) => s.tone(f, 0.16, "triangle", 0.08, null, i * 0.1));
+    H.burst(r.left + r.width / 2, r.top + r.height / 3, ["💕", "🏡", "💛"], 10, 70);
+    setTimeout(() => {
+      div.remove(); onScreen.delete(v.id);
+      const b = btn.getBoundingClientRect();
+      const orb = H.el("div", { class: "orb orb-home", text: "🏡", style: `left:${r.left + r.width / 2}px;top:${r.top + r.height / 3}px` });
+      document.getElementById("fx").append(orb);
+      orb.animate([{ transform: "translate(-50%,-50%) scale(1)" }, { transform: `translate(calc(-50% + ${b.left + b.width / 2 - r.left - r.width / 2}px), calc(-50% + ${b.top + b.height / 2 - r.top - r.height / 3}px)) scale(.5)` }], { duration: 900, easing: "cubic-bezier(.5,0,.3,1)" }).onfinish = () => { orb.remove(); updateBtn(true); s.good(); };
+    }, 700);
+    if (typeof Zoo !== "undefined") Zoo.addCoins(2, { x: r.left + r.width / 2, y: r.top });
+    H.toast(`${v.name} war ausgebüxt – danke, dass du ${v.name} zurück ins Gehege gebracht hast! +2 Taler Finderlohn`, 3600);
+  }
   function teleport(div, v) {
     if (div.dataset.gone) return;
     div.dataset.gone = "1";
+    if (found.has(v.id)) { bringHome(div, v); return; }
     const r = div.getBoundingClientRect();
     if (div.classList.contains("walker")) { div.style.left = r.left + "px"; div.style.animation = "none"; }
     hiders.delete(div);
@@ -490,8 +522,7 @@ const Animals = (() => {
     if (isNew && preDecember() && found.size === PRE_MAX) setTimeout(() => H.notify("Das waren die ersten Tiere – ein kleiner Vorgeschmack! Ab dem 1. Dezember ziehen viele weitere ein.", 6500), 4000);
     if (isNew && v.rarity === "sehrselten") { H.burst(r.left + r.width / 2, r.top, ["💜", "✨", "⭐"], 18, 140); [784, 988, 1175].forEach((f, i) => s.tone(f, 0.2, "triangle", 0.15, null, 0.5 + i * 0.1)); }
     if (isNew && v.rarity === "legendaer") { setTimeout(() => { H.confetti(["👑", "✨", "⭐", "💛", "🎉"], 80); s.jingle(); }, 700); }
-    // schon gefundenes Tier: kurzes Wiedersehen mit seinem Polaroid (ohne Taler)
-    if (!isNew) { H.toast(`${v.name} wohnt schon in deinem Gehege – schön, dass ihr euch wiederseht!`, 2600); if (typeof Photos !== "undefined") setTimeout(() => Photos.show(v, { replay: true, again: true }), 650); }
+
     if (isNew && found.size === VARIANTS.length) setTimeout(() => { H.confetti(); H.sfx.jingle(); H.toast("🏆 Alle 100 Tiere gefunden! Das Gehege ist komplett!", 6000); }, 1400);
   }
 
@@ -510,7 +541,7 @@ const Animals = (() => {
     const px = o.px || 0, py = o.py != null ? o.py : -Math.round(svgH * (o.rise || 0.58));
     h.innerHTML = `<div class="w-in" style="--px:${px}px;--py:${py}px;animation-delay:-${(Math.random() * 12).toFixed(1)}s;animation-duration:${(12 + Math.random() * 7).toFixed(1)}s"><div class="${(o.flip ?? Math.random() < 0.5) ? "flipx" : ""}">${svg(v, { width: w })}</div></div>`;
     h.addEventListener("click", (e) => { e.stopPropagation(); teleport(h, v); });
-    legendFx(h.querySelector(".w-in"), v);
+    legendFx(h.querySelector(".w-in"), v); markEscapee(h, v);
     if (o.modal) h.dataset.modal = "1";
     h._v = v;
     onScreen.add(v.id); hiders.add(h);
