@@ -2355,3 +2355,13 @@ body.is-busy .to-top { opacity: 0; pointer-events: none; }
 /* ---------- Tannengirlanden zwischen den Abschnitten ---------- */
 .garland { display: flex; justify-content: center; margin: 30px 0 -14px; pointer-events: none; }
 .garland svg { width: min(240px, 66vw); height: auto; filter: drop-shadow(0 2px 2px rgba(40, 60, 40, .18)); }
+
+/* ---------- Ausbrecher: schon gefundene Tiere, die ausgebüxt sind ---------- */
+.escapee .w-in { position: relative; }
+.esc-tag { position: absolute; left: 50%; top: -14px; transform: translateX(-50%) rotate(-6deg); white-space: nowrap; padding: 2px 7px; border-radius: 6px; background: #fff3c4; border: 1.5px solid #c9a04a; color: #8e2d3b; font: 800 10.5px/1.2 "DM Sans", sans-serif; box-shadow: 0 2px 4px rgba(0, 0, 0, .18); pointer-events: none; animation: escWiggle 1.2s ease-in-out infinite; }
+@keyframes escWiggle { 0%, 100% { transform: translateX(-50%) rotate(-6deg); } 50% { transform: translateX(-50%) rotate(5deg); } }
+.walker.escapee .esc-tag { top: -18px; }
+.homing .w-in { animation: homeHop .7s ease-in-out forwards !important; }
+@keyframes homeHop { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-26px) scale(1.08) rotate(-8deg); } 100% { transform: translateY(-10px) scale(.2); opacity: 0; } }
+.orb-home { font-size: 26px; background: none !important; box-shadow: none !important; width: auto !important; height: auto !important; filter: drop-shadow(0 0 6px rgba(255, 210, 120, .9)); }
+@media (prefers-reduced-motion: reduce) { .esc-tag { animation: none; } }
