@@ -719,7 +719,7 @@ const Zoo = (() => {
       ov.append(H.el("div", { class: "finale-card gift-card" },
         H.el("h2", { text: "Neue Seiten fürs Sammelalbum! 📖" }),
         pages,
-        H.el("div", { class: "msg gift-msg", text: "Liebe Ute,\n\nheute ist die Tierpost mit einem dicken Paket gekommen: neue Seiten für dein Sammelalbum! Darauf wohnen sieben neue Tierarten – Rentiere, Eulen, Eichhörnchen, Alpakas, Faultiere, Schildkröten und Mäuse.\n\nVon jeder Art ist heute schon ein Tier eingezogen – die anderen kommen nach und nach bis kurz vor Silvester dazu, jeden Tag ein oder zwei. Sie verstecken sich überall auf der Seite. Halt die Augen offen! Im Shop unter „Futter“ gibt es auch gleich ihr Lieblingsessen." }),
+        H.el("div", { class: "msg gift-msg", text: "Liebe Ute,\n\nheute ist die Tierpost mit einem dicken Paket gekommen: neue Seiten für dein Sammelalbum! Darauf wohnen sieben neue Tierarten – Rentiere, Eulen, Eichhörnchen, Alpakas, Faultiere, Schildkröten und Mäuse.\n\nVon jeder Art versteckt sich ab heute schon ein Tier auf der Seite – die anderen kommen nach und nach bis kurz vor Silvester dazu, jeden Tag ein oder zwei. Ins Album kommen sie erst, wenn du sie findest und antippst. Halt die Augen offen! Im Shop unter „Futter“ gibt es auch gleich ihr Lieblingsessen." }),
         H.el("p", { class: "sig", text: "Kalle, Bello und die Tierpost" }),
         H.el("div", { class: "row", style: "margin-top:14px" }, H.el("button", { class: "btn", text: "Ich halte die Augen offen!", onclick: () => ov.remove() }))));
       document.body.append(ov);

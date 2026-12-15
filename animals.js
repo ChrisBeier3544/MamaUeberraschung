@@ -1432,7 +1432,7 @@ const Animals = (() => {
         const card = H.el("div", { class: "album-card r-" + v.rarity + (has ? "" : " missing") + (locked ? " locked" : "") });
         const pic = H.el("div", { class: "album-pic" }); pic.innerHTML = svg(v, { fit: true });
         if (has && typeof Photos !== "undefined") { card.classList.add("has-photo"); card.title = "Foto ansehen"; card.onclick = () => Photos.show(v, { replay: true }); }
-        card.append(pic, H.el("b", { text: has ? v.name : "???" }), H.el("small", { text: has ? (v.title ? desc(v) : desc(v).replace(sp.name, "").replace(/^, /, "") || sp.name) : v.only && !has ? (decDay() === v.only ? "nur heute zu finden!" : decDay() > v.only || new Date() > new Date(CONFIG.year, 11, v.only, 23, 59) ? `erschien am ${v.only}. Dezember` : `erscheint nur am ${v.only}. Dezember`) : locked ? `zieht am ${v.from}. Dezember ein` : "noch nicht gefunden" }), H.el("div", { html: rarityChip(v) }));
+        card.append(pic, H.el("b", { text: has ? v.name : "???" }), H.el("small", { text: has ? (v.title ? desc(v) : desc(v).replace(sp.name, "").replace(/^, /, "") || sp.name) : v.only && !has ? (decDay() === v.only ? "nur heute zu finden!" : decDay() > v.only || new Date() > new Date(CONFIG.year, 11, v.only, 23, 59) ? `erschien am ${v.only}. Dezember` : `erscheint nur am ${v.only}. Dezember`) : locked ? `ab ${v.from}. Dezember zu finden` : "noch nicht gefunden" }), H.el("div", { html: rarityChip(v) }));
         grid.append(card);
       });
       wrap.append(H.el("h3", {}, sp.plural, H.el("span", { text: ` ${n}/${vs.length}` })), grid);
@@ -1447,8 +1447,10 @@ const Animals = (() => {
     const fresh = VARIANTS.filter((v) => v.pack && v.from > PACK_DAY && App.isUnlocked(v.from) && !seen.includes(v.id));
     if (!fresh.length) return;
     try { localStorage.setItem(KEY + "-paket", JSON.stringify([...seen, ...fresh.map((v) => v.id)])); } catch (e) {}
-    const names = fresh.slice(0, 4).map((v) => `${v.name} (${SPECIES[v.sp].name})`).join(", ") + (fresh.length > 4 ? ` und ${fresh.length - 4} weitere` : "");
-    setTimeout(() => H.notify(`📖 Neu eingezogen: ${names}. Halt die Augen offen!`, 6500), 4500);
+    const list = fresh.slice(0, 4).map((v) => `${v.name} (${SPECIES[v.sp].name})`);
+    const names = fresh.length > 4 ? list.join(", ") + ` und ${fresh.length - 4} weitere` : list.length > 1 ? list.slice(0, -1).join(", ") + " und " + list[list.length - 1] : list[0];
+    const verb = fresh.length === 1 ? "versteckt sich" : "verstecken sich";
+    setTimeout(() => H.notify(`🔎 Neu unterwegs: ${names} ${verb} ab heute auf der Seite – kannst du ${fresh.length === 1 ? "es" : "sie"} finden?`, 7000), 4500);
   }
   // Meldung, wenn seit dem letzten Besuch eine neue Welle eingezogen ist
   function announceWaves() {
