@@ -119,6 +119,15 @@ const Zoo = (() => {
     ente: ["Haferflocken", `<path d="M6 22 h28 q-2 12 -14 12 q-12 0 -14 -12z" fill="#58b6ff"/>` + [[11, 20], [17, 18], [23, 19], [29, 20], [14, 22], [26, 22], [20, 21]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="1.8" fill="#f0dcae"/>`).join("")],
     baer: ["Honig", `<path d="M10 14 h20 l-2 20 q-8 3 -16 0z" fill="#d99a2b"/><rect x="9" y="10" width="22" height="6" rx="2" fill="#b07a52"/><path d="M14 18 q2 6 0 9" stroke="#ffd84d" stroke-width="3" fill="none"/><text x="20" y="29" text-anchor="middle" font-size="7" font-weight="700" font-family="Arial, sans-serif" fill="#fff6c9">HONIG</text>`],
   };
+  Object.assign(FOOD, {
+    rentier: ["Rentiermoos", [[12, 28, 8], [22, 24, 9], [30, 29, 7], [18, 32, 6], [27, 33, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a9c49a"/><circle cx="${x - 2}" cy="${y - 2}" r="${r * 0.45}" fill="#cfe0c4"/>`).join("") + `<path d="M8 36 h24" stroke="#7a9a6c" stroke-width="2" stroke-linecap="round"/>`],
+    eule: ["Beerenmüsli", `<path d="M6 22 h28 q-2 12 -14 12 q-12 0 -14 -12z" fill="#c9a06a"/>` + [[12, 20, "#d93a4a"], [18, 18, "#6a4fb3"], [24, 19, "#d93a4a"], [29, 21, "#6a4fb3"], [15, 22, "#e8c46b"], [22, 22, "#e8c46b"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3" fill="${c}"/>`).join("")],
+    hoernchen: ["Haselnüsse", [[15, 24], [26, 22]].map(([x, y]) => `<ellipse cx="${x}" cy="${y + 2}" rx="7.5" ry="8.5" fill="#a8743a"/><path d="M${x - 7} ${y - 2} q7 -7 14 0 q-7 3 -14 0z" fill="#d9b07a"/><circle cx="${x - 2}" cy="${y + 3}" r="1.8" fill="#c99560"/>`).join("")],
+    alpaka: ["Luzerne", `<path d="M10 34 L16 8 M14 34 L20 6 M20 34 L22 6 M26 34 L26 7 M30 34 L30 9" stroke="#6fae5c" stroke-width="3" stroke-linecap="round"/><path d="M12 10 q-4 -4 2 -6 M22 8 q4 -5 6 0 M28 10 q5 -3 4 2" stroke="#8fc66a" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="10" y="22" width="22" height="5" rx="2" fill="#c9a04a"/>`],
+    faultier: ["Hibiskusblüten", [0, 72, 144, 216, 288].map((a) => `<ellipse cx="20" cy="11" rx="6.5" ry="9" fill="#f06a8a" transform="rotate(${a} 20 20)"/>`).join("") + `<circle cx="20" cy="20" r="4" fill="#ffd84d"/><path d="M20 20 l8 -6" stroke="#ffd84d" stroke-width="1.6"/>`],
+    kroete: ["Salatblätter", `<path d="M8 32 Q4 14 20 6 Q36 14 32 32 Q20 38 8 32Z" fill="#8fd16a"/><path d="M20 34 L20 10 M20 18 l-6 -4 M20 24 l7 -5 M20 28 l-7 -3" stroke="#5fa84a" stroke-width="1.6" fill="none" stroke-linecap="round"/>`],
+    maus: ["Käse", `<path d="M6 30 L34 30 L34 18 L10 12 Z" fill="#ffd45a"/><path d="M6 30 L10 12 L34 18" fill="none" stroke="#e8b42c" stroke-width="1.5"/><circle cx="16" cy="23" r="2.6" fill="#e8b42c"/><circle cx="26" cy="25" r="2" fill="#e8b42c"/><circle cx="22" cy="19" r="1.5" fill="#e8b42c"/>`],
+  });
   const foodIcon = (sp) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" style="width:100%;height:100%">${FOOD[sp][1]}</svg>`;
   const foodCount = (sp) => st.food[sp] || 0;
   function useFood(sp, id) {
@@ -629,8 +638,8 @@ const Zoo = (() => {
     <g class="wheel" style="transform-origin:58px 96px"><circle cx="58" cy="96" r="17" fill="#c94060"/><circle cx="58" cy="96" r="6" fill="#fff"/><path d="M58 80 V112 M42 96 H74" stroke="#fff" stroke-width="3"/></g>
     <g class="wheel" style="transform-origin:166px 96px"><circle cx="166" cy="96" r="17" fill="#c94060"/><circle cx="166" cy="96" r="6" fill="#fff"/><path d="M166 80 V112 M150 96 H182" stroke="#fff" stroke-width="3"/></g>
   </svg>`;
-  function nikolausGift() {
-    if (H.busy() || document.hidden || document.querySelector(".post-run, .gift-parcel, .santa-fly")) { setTimeout(nikolausGift, 4000); return; }
+  function nikolausGift(cfg = { bye: "Frohen Nikolaus!", hint: "Ein Geschenk für dich! Tippe zum Auspacken.", open: openGift }) {
+    if (H.busy() || document.hidden || document.querySelector(".post-run, .gift-parcel, .santa-fly")) { setTimeout(() => nikolausGift(cfg), 4000); return; }
     const parcelInner = PARCEL.replace(/^<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
     const run = H.el("div", { class: "post-run" });
     const dogW = innerWidth < 600 ? 90 : 130, cartW = innerWidth < 600 ? 150 : 220;
@@ -651,7 +660,7 @@ const Zoo = (() => {
         cp.style.visibility = "hidden";
         const size = Math.min(240, innerWidth * 0.55);
         const parcel = H.el("button", { class: "gift-parcel", "aria-label": "Geschenk öffnen", html: PARCEL, style: `width:${size}px;height:${size}px;left:${innerWidth / 2 - size / 2}px;top:${innerHeight / 2 - size / 2 - 30}px` });
-        const hint = H.el("div", { class: "gift-hint", text: "Ein Geschenk für dich! Tippe zum Auspacken." });
+        const hint = H.el("div", { class: "gift-hint", text: cfg.hint });
         parcel.append(hint);
         document.body.append(parcel);
         const pr = parcel.getBoundingClientRect();
@@ -660,8 +669,8 @@ const Zoo = (() => {
           { transform: `translate(${(r.left + r.width / 2 - pr.left - pr.width / 2) * 0.4}px, -120px) scale(.8) rotate(-10deg)`, offset: 0.55 },
           { transform: "none" }], { duration: 1200, easing: "ease-in-out" });
         H.sfx.tone(400, 0.4, "sine", 0.15, 900);
-        parcel.addEventListener("click", (e) => { e.stopPropagation(); openGift(parcel); }, { once: true });
-        bubble.textContent = "Frohen Nikolaus!";
+        parcel.addEventListener("click", (e) => { e.stopPropagation(); cfg.open(parcel); }, { once: true });
+        bubble.textContent = cfg.bye;
         setTimeout(() => {
           bubble.classList.remove("show");
           run.classList.add("rolling"); run.querySelector(".post-dog svg").classList.add("walking");
@@ -694,10 +703,35 @@ const Zoo = (() => {
     }, 1300);
   }
 
+  // Lieferung "Neue Album-Seiten": neue Tierarten ziehen ein
+  function openAlbumPkg(parcel) {
+    parcel.classList.add("opening");
+    parcel.querySelector(".gift-hint")?.remove();
+    H.sfx.tone(300, 0.15, "square", 0.06); setTimeout(() => H.sfx.win(), 650);
+    const r = parcel.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    setTimeout(() => { H.burst(cx, cy, ["📖", "✨", "🐾", "⭐", "📄"], 30, 220); H.confetti(["📄", "✨", "🐾", "⭐"], 60); }, 600);
+    st.albumPkg = true; save();
+    setTimeout(() => {
+      parcel.remove();
+      const ov = H.el("div", { class: "finale-overlay gift-letter album-pkg" });
+      const kinds = Object.keys(Animals.PACK_QUOTA).map((sp, i) => ({ sp, col: 0, acc: ["schal", "", "schleife", "blume", "", "", "fliege"][i] || "", accColor: "#e85d75" }));
+      const pages = H.el("div", { class: "pkg-pages" }, ...kinds.map((a, i) => H.el("div", { class: "pkg-page", style: `--i:${i}` }, H.el("div", { class: "pkg-ani", html: Animals.svg(a, { fit: true }) }), H.el("b", { text: Animals.SPECIES[a.sp].plural }))));
+      ov.append(H.el("div", { class: "finale-card gift-card" },
+        H.el("h2", { text: "Neue Seiten fürs Sammelalbum! 📖" }),
+        pages,
+        H.el("div", { class: "msg gift-msg", text: "Liebe Ute,\n\nheute ist die Tierpost mit einem dicken Paket gekommen: neue Seiten für dein Sammelalbum! Darauf wohnen sieben neue Tierarten – Rentiere, Eulen, Eichhörnchen, Alpakas, Faultiere, Schildkröten und Mäuse.\n\nVon jeder Art versteckt sich ab heute schon ein Tier auf der Seite – die anderen kommen nach und nach bis kurz vor Silvester dazu, jeden Tag ein oder zwei. Ins Album kommen sie erst, wenn du sie findest und antippst. Halt die Augen offen! Im Shop unter „Futter“ gibt es auch gleich ihr Lieblingsessen." }),
+        H.el("p", { class: "sig", text: "Kalle, Bello und die Tierpost" }),
+        H.el("div", { class: "row", style: "margin-top:14px" }, H.el("button", { class: "btn", text: "Ich halte die Augen offen!", onclick: () => ov.remove() }))));
+      document.body.append(ov);
+    }, 1300);
+  }
+  const ALBUM_PKG = { bye: "Neue Album-Seiten!", hint: "Neue Album-Seiten! Tippe zum Auspacken.", open: openAlbumPkg };
+
   function init() {
     H = App.h;
     load();
     if (!st.gift6 && App.isUnlocked(6)) setTimeout(nikolausGift, 3500);
+    if (!st.albumPkg && typeof Animals !== "undefined" && Animals.PACK_DAY && App.isUnlocked(Animals.PACK_DAY)) setTimeout(() => nikolausGift(ALBUM_PKG), 6000);
     document.getElementById("coin-icon").innerHTML = coinSvg;
     document.getElementById("shop-btn").addEventListener("click", (e) => { e.stopPropagation(); H.sfx.boop(600); openShop(); });
     refresh();

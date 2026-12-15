@@ -262,6 +262,76 @@ const Animals = (() => {
 
   /* ---------- Accessoires ---------- */
   const ACC_NAME = { sternkrone: "mit Sternenkrone", muetze: "mit Weihnachtsmütze", schal: "mit Schal", schleife: "mit Schleife", brille: "mit Brille", krone: "mit Krone", geweih: "mit Rentiergeweih", blume: "mit Blume", fliege: "mit Fliege", orange: "mit Mandarine auf dem Kopf" };
+  /* ---------- Tierpaket "Neue Album-Seiten" (ab 15.12.): sieben neue Arten ---------- */
+  Object.assign(SPECIES, {
+    rentier: { name: "Rentier", plural: "Rentiere", W: 110, H: 100, scale: 1, speed: 40,
+      colors: [{ n: "haselnuss", main: "#a8714a", belly: "#e8d2b4", dark: "#7a4e32" }, { n: "schoko", main: "#6b4a35", belly: "#c9a986", dark: "#4a3122" }, { n: "schneeweiß", main: "#f1ede6", belly: "#ffffff", dark: "#c9bfb0" }],
+      draw: (c) => ({
+        legs: legs4([32, 40, 62, 70], 70, 97, 5.5, c.dark),
+        body: C(24, 58, 5, c.belly) + E(48, 62, 28, 15, c.main) + E(50, 68, 16, 7, c.belly) + P("M66 56 Q72 40 78 34 L88 40 Q80 52 74 62Z", c.main) +
+          S("M78 30 Q72 18 66 12 M72 20 Q66 18 62 20 M70 15 Q71 8 76 5", c.dark, 3) + S("M88 29 Q94 17 100 11 M94 19 Q100 17 104 19 M97 14 Q96 7 91 4", c.dark, 3) +
+          C(66, 12, 2.4, "#fff") + C(76, 5, 2.2, "#fff") + C(100, 11, 2.4, "#fff") + C(91, 4, 2.2, "#fff") +
+          E(74, 31, 5, 3, c.main, 'transform="rotate(-30 74 31)"') + E(93, 31, 5, 3, c.main, 'transform="rotate(30 93 31)"') +
+          E(84, 40, 12, 10, c.main) + E(93, 46, 7, 5.5, c.belly) + C(99, 44, 3.4, "#d93a4a") + C(98, 43, 1, "#fff", 'opacity=".8"') + eye(86, 38, 2.4) + blush(86, 46, 3, 2),
+        a: { top: [83, 31], hr: 11, neck: [74, 52], ear: [74, 30], eye: [86, 38] } }) },
+    eule: { name: "Eule", plural: "Eulen", W: 90, H: 95, scale: 0.85, speed: 30,
+      colors: [{ n: "Schneeeule", main: "#f4f2ee", belly: "#ffffff", dark: "#b9b4ab", spots: 1 }, { n: "Waldkauz", main: "#9c7354", belly: "#e8d4b8", dark: "#6e4f38" }, { n: "grau", main: "#9a9aa3", belly: "#e1e1e6", dark: "#6d6d76" }],
+      draw: (c) => ({
+        legs: P("M34 88 l-4 5 h5 l2 -3 l2 3 h5 l-4 -5z", "#f2a33a", 'class="la"') + P("M52 88 l-4 5 h5 l2 -3 l2 3 h5 l-4 -5z", "#f2a33a", 'class="lb"'),
+        body: E(45, 60, 27, 30, c.main) + E(45, 68, 17, 20, c.belly) + [[38, 62], [52, 62], [45, 70], [38, 78], [52, 78]].map(([x, y]) => S(`M${x - 3} ${y} q3 3 6 0`, c.dark, 1.4)).join("") +
+          (c.spots ? [[30, 50], [60, 48], [26, 66], [64, 70], [36, 38], [55, 36]].map(([x, y]) => C(x, y, 1.6, c.dark)).join("") : "") +
+          E(19, 64, 7, 15, c.dark, 'transform="rotate(10 19 64)"') + E(71, 64, 7, 15, c.dark, 'transform="rotate(-10 71 64)"') +
+          P("M27 33 Q24 24 27 21 Q32 26 35 31Z", c.dark) + P("M63 33 Q66 24 63 21 Q58 26 55 31Z", c.dark) +
+          C(35, 42, 10, "#fff") + C(55, 42, 10, "#fff") + C(35, 42, 6.5, "#f2b632") + C(55, 42, 6.5, "#f2b632") + C(35, 42, 3.4, "#2b1a10") + C(55, 42, 3.4, "#2b1a10") + C(36.5, 40.5, 1.3, "#fff") + C(56.5, 40.5, 1.3, "#fff") +
+          P("M42 50 L48 50 L45 56Z", "#f2a33a") + blush(28, 52, 3.5, 2) + blush(62, 52, 3.5, 2),
+        a: { top: [45, 30], hr: 14, neck: [45, 58], ear: [24, 22], eye: [55, 42] } }) },
+    hoernchen: { name: "Eichhörnchen", plural: "Eichhörnchen", W: 100, H: 95, scale: 0.8, speed: 50,
+      colors: [{ n: "rot", main: "#d9732f", belly: "#fbe8d2", dark: "#a8521d" }, { n: "dunkelbraun", main: "#7a4b2e", belly: "#e9d3bc", dark: "#55331f" }, { n: "grau", main: "#8f8f97", belly: "#efeff2", dark: "#66666e" }],
+      draw: (c) => ({
+        legs: E(46, 88, 11, 4.5, c.dark, 'class="la"') + E(64, 88, 6, 3.5, c.dark, 'class="lb"'),
+        body: `<g class="tl">` + P("M44 82 C10 84 6 52 18 34 C26 20 44 16 46 30 C48 40 36 40 32 34 C26 46 28 64 46 70Z", c.main) + S("M40 76 C20 74 16 54 22 40", shade(c.main, 22), 3) + `</g>` +
+          E(55, 68, 15, 18, c.main) + E(60, 72, 9, 12, c.belly) + C(66, 42, 13, c.main) + E(72, 48, 7, 5.5, c.belly) +
+          P("M58 32 L56 18 L64 28Z", c.main) + P("M57 22 L56 15 L59 19Z", c.dark) + P("M72 30 L76 17 L77 30Z", c.main) + P("M75 22 L77 14 L78 21Z", c.dark) +
+          eye(69, 39, 2.5) + C(79, 46, 2, "#3a2418") + S("M74 51 q2 2 4 0", "#6a4632", 1) + blush(70, 50, 3, 2) +
+          E(72, 62, 6, 7, "#9b6a3e") + P("M67 57 q5 -5 10 0z", "#6e4a2b") + E(64, 63, 4, 3, c.main) + E(78, 64, 4, 3, c.main),
+        a: { top: [66, 30], hr: 12, neck: [62, 54], ear: [72, 24], eye: [69, 39] } }) },
+    alpaka: { name: "Alpaka", plural: "Alpakas", W: 100, H: 110, scale: 0.95, speed: 34,
+      colors: [{ n: "creme", main: "#f2e6cf", belly: "#fbf5ea", dark: "#c9b48f" }, { n: "karamell", main: "#d6a46b", belly: "#ecd0a8", dark: "#a97a45" }, { n: "schoko", main: "#7a5540", belly: "#a98269", dark: "#56392a" }],
+      draw: (c) => ({
+        legs: legs4([28, 36, 54, 62], 80, 107, 6, c.dark),
+        body: [[26, 70], [36, 64], [48, 64], [58, 70], [30, 80], [44, 82], [56, 80]].map(([x, y]) => C(x, y, 10, c.main)).join("") + C(18, 70, 6, c.main) +
+          [[64, 62], [66, 52], [68, 42], [70, 34]].map(([x, y]) => C(x, y, 8.5, c.main)).join("") +
+          E(76, 26, 11, 13, c.main) + E(84, 32, 6.5, 5.5, c.belly) +
+          E(68, 9, 3.2, 8, c.main, 'transform="rotate(-14 68 9)"') + E(80, 8, 3.2, 8, c.main, 'transform="rotate(12 80 8)"') + E(68, 9, 1.4, 5.5, "#f0b7c0", 'transform="rotate(-14 68 9)"') + E(80, 8, 1.4, 5.5, "#f0b7c0", 'transform="rotate(12 80 8)"') +
+          C(70, 15, 5.5, c.belly) + C(76, 13, 5.5, c.belly) + C(82, 16, 5, c.belly) +
+          eye(80, 25, 2.5) + E(88, 31, 1.6, 1.2, "#3a2a24") + S("M84 35 q2.5 2 5 0", "#5a4a44", 1.1) + blush(81, 33, 3, 2),
+        a: { top: [76, 14], hr: 11, neck: [68, 44], ear: [80, 2], eye: [80, 25] } }) },
+    faultier: { name: "Faultier", plural: "Faultiere", W: 110, H: 95, scale: 0.85, speed: 12,
+      colors: [{ n: "hellbraun", main: "#b59273", belly: "#e9d9c4", dark: "#7f6247", mask: "#5a4232" }, { n: "zimt", main: "#a0704a", belly: "#e2c6a4", dark: "#6e4b30", mask: "#4a3122" }],
+      draw: (c) => ({
+        legs: S("M40 74 q-6 10 -2 18", c.dark, 6, 'class="la"') + S("M66 74 q6 10 2 18", c.dark, 6, 'class="lb"') + S("M36 92 l-3 3 M38 92 l0 4 M40 92 l3 3", "#3a2a24", 1.4) + S("M66 92 l-3 3 M68 92 l0 4 M70 92 l3 3", "#3a2a24", 1.4),
+        body: E(53, 62, 26, 22, c.main) + E(55, 66, 15, 14, c.belly) + S("M30 56 q-10 -12 -6 -28", c.main, 7) + S("M24 28 l-3 -4 M24 28 l0 -5 M24 28 l3 -4", "#3a2a24", 1.4) +
+          C(76, 40, 18, c.main) + E(79, 43, 14, 11.5, c.belly) + E(71, 40, 6, 3.6, c.mask, 'transform="rotate(-18 71 40)"') + E(87, 40, 6, 3.6, c.mask, 'transform="rotate(18 87 40)"') +
+          eye(71.5, 40, 2) + eye(86.5, 40, 2) + E(79, 47, 3.6, 2.6, "#3a2a24") + S("M73 51 q6 5 12 0", "#5a4232", 1.4) + blush(68, 48, 3, 2) + blush(90, 48, 3, 2),
+        a: { top: [76, 23], hr: 15, neck: [68, 56], ear: [86, 26], eye: [86.5, 40] } }) },
+    kroete: { name: "Schildkröte", plural: "Schildkröten", W: 110, H: 72, scale: 0.8, speed: 10,
+      colors: [{ n: "waldgrün", main: "#6faa6a", shell: "#4f8a55", rim: "#3d6e44", skin: "#9ccf86" }, { n: "sandgelb", main: "#d9b86a", shell: "#b8913f", rim: "#8f6a24", skin: "#e8d39a" }],
+      draw: (c) => ({
+        legs: E(30, 64, 7, 5, c.skin, 'class="la"') + E(70, 64, 7, 5, c.skin, 'class="lb"') + E(42, 66, 6, 4.5, shade(c.skin, -18), 'class="lb"') + E(60, 66, 6, 4.5, shade(c.skin, -18), 'class="la"'),
+        body: P("M14 58 L22 56 Q20 54 14 58Z", c.skin) + P("M18 58 Q22 22 52 20 Q82 22 86 58Z", c.shell) + P("M18 58 Q52 64 86 58 L86 61 Q52 68 18 61Z", c.rim) +
+          P("M44 30 L60 30 L66 42 L58 54 L46 54 L38 42Z", c.main) + S("M44 30 L36 24 M60 30 L68 24 M38 42 L22 44 M66 42 L82 44 M46 54 L40 60 M58 54 L64 60", c.rim, 1.6) + C(50, 26, 2, "#fff", 'opacity=".4"') +
+          E(94, 46, 10, 9, c.skin) + P("M84 50 Q88 58 94 54", c.skin) + eye(98, 43, 2.3) + S("M96 50 q3 2 6 0", "#3d6e44", 1.1) + blush(99, 48, 2.5, 1.6),
+        a: { top: [94, 37], hr: 9, neck: [86, 52], ear: [94, 38], eye: [98, 43] } }) },
+    maus: { name: "Maus", plural: "Mäuse", W: 90, H: 70, scale: 0.6, speed: 60,
+      colors: [{ n: "grau", main: "#a8a9b1", belly: "#e4e4e8" }, { n: "weiß", main: "#f5f3ef", belly: "#ffffff" }, { n: "braun", main: "#a37a5a", belly: "#e4cdb4" }],
+      draw: (c) => ({
+        legs: E(36, 65, 6, 3, shade(c.main, -20), 'class="la"') + E(54, 65, 6, 3, shade(c.main, -20), 'class="lb"'),
+        body: S("M22 56 C6 56 6 40 16 38 C24 36 24 46 18 46", "#f0a8b4", 2.2) + E(42, 52, 22, 15, c.main) + E(46, 57, 12, 7, c.belly) +
+          C(56, 26, 11, c.main) + C(56, 26, 7, "#f4b8c4") + C(72, 30, 9, c.main) + C(72, 30, 5.5, "#f4b8c4") +
+          E(66, 44, 13, 11, c.main) + eye(68, 41, 2.4) + C(79, 46, 2.4, "#f07c95") + S("M74 47 l7 -2 M74 49 l7 1", "#8a8a92", 0.8) + blush(68, 49, 3, 2),
+        a: { top: [64, 33], hr: 10, neck: [58, 52], ear: [72, 22], eye: [68, 41] } }) },
+  });
+
   const ACCS = ["", "muetze", "schal", "schleife", "brille", "krone", "geweih", "blume", "fliege"];
   const ACC_COLORS = ["#e85d75", "#3f9e6e", "#4f7fe0", "#f39c32", "#9b5fd0"];
 
@@ -362,6 +432,23 @@ const Animals = (() => {
   nth("capy", 8).from = 6; nth("elefant", 4).from = 13; nth("baer", 6).from = 20; nth("otter", 5).from = 1; nth("pinguin", 5).from = 27;
   const decDay = () => { const n = new Date(); return typeof CONFIG !== "undefined" && n.getFullYear() === CONFIG.year && n.getMonth() === 11 ? n.getDate() : 0; };
   const available = (v) => (v.only ? decDay() === v.only : v.from === 0 || App.isUnlocked(v.from));
+
+  // Tierpaket: 28 neue Tiere, ziehen mit der Album-Lieferung am 15.12. ein
+  const PACK_QUOTA = { rentier: 5, eule: 4, hoernchen: 4, alpaka: 5, faultier: 3, kroete: 3, maus: 4 };
+  const PACK_NAMES = "Rudolf Komet Blitz Donner Tänzer Hedwig Udo Eulalia Kauzi Flitz Hazel Pinsel Buschi Paco Wolke Fluffi Pablo Pancho Schlummi Gemach Lenz Kassiopeia Turbo Shelly Pieps Fips Emmentaler Mausi".split(" ");
+  const PACK_ACC = ["", "schal", "muetze", "schleife", "blume", "fliege", "brille"], PACK_RAR = ["haeufig", "selten", "haeufig", "sehrselten", "selten"], PACK_DAY = 15;
+  { let ni = 0; Object.keys(PACK_QUOTA).forEach((key, si) => { const sp = SPECIES[key]; for (let i = 0; i < PACK_QUOTA[key]; i++) VARIANTS.push({ id: VARIANTS.length, sp: key, col: i % sp.colors.length, acc: PACK_ACC[(i * 3 + si) % PACK_ACC.length], accColor: ACC_COLORS[(i * 2 + si) % ACC_COLORS.length], name: PACK_NAMES[ni++], rarity: PACK_RAR[i], from: PACK_DAY, pack: true }); }); }
+  // nach und nach einziehen: am 15.12. von jeder Art eins, danach bis zum 30.12. täglich ein bis zwei (seltene eher später)
+  {
+    const pack = VARIANTS.filter((v) => v.pack), byIdx = (v) => pack.filter((x) => x.sp === v.sp).indexOf(v);
+    const RANK = { haeufig: 0, selten: 1, sehrselten: 2 };
+    const first = Object.keys(PACK_QUOTA).map((sp) => pack.find((v) => v.sp === sp));
+    const rest = pack.filter((v) => !first.includes(v)).sort((a, b) => RANK[a.rarity] - RANK[b.rarity] || byIdx(a) - byIdx(b) || Object.keys(PACK_QUOTA).indexOf(a.sp) - Object.keys(PACK_QUOTA).indexOf(b.sp));
+    first.forEach((v) => (v.from = PACK_DAY));
+    rest.forEach((v, k) => (v.from = PACK_DAY + 1 + Math.floor((k * 15) / rest.length)));
+  }
+  const ALL_QUOTA = { ...QUOTA, ...PACK_QUOTA };
+  const TOTAL = () => VARIANTS.length;
 
   const rarityChip = (v) => `<span class="rar r-${v.rarity}">${RARITY[v.rarity].label}</span>`;
 
@@ -518,12 +605,12 @@ const Animals = (() => {
     if (isNew) (typeof Extras !== "undefined" && Extras.track("found"));
     if (isNew && typeof Zoo !== "undefined") setTimeout(() => Zoo.addCoins({ haeufig: 3, selten: 8, sehrselten: 20, legendaer: 60, mythisch: 150 }[v.rarity], { x: r.left + r.width / 2, y: r.top }), 400);
     if (isNew) setTimeout(refreshPens, 1300);
-    else if (isNew) H.toast(`${pre}: ${v.name} – ${desc(v)} · ${found.size}/100`, 3200);
+    else if (isNew) H.toast(`${pre}: ${v.name} – ${desc(v)} · ${found.size}/${TOTAL()}`, 3200);
     if (isNew && preDecember() && found.size === PRE_MAX) setTimeout(() => H.notify("Das waren die ersten Tiere – ein kleiner Vorgeschmack! Ab dem 1. Dezember ziehen viele weitere ein.", 6500), 4000);
     if (isNew && v.rarity === "sehrselten") { H.burst(r.left + r.width / 2, r.top, ["💜", "✨", "⭐"], 18, 140); [784, 988, 1175].forEach((f, i) => s.tone(f, 0.2, "triangle", 0.15, null, 0.5 + i * 0.1)); }
     if (isNew && v.rarity === "legendaer") { setTimeout(() => { H.confetti(["👑", "✨", "⭐", "💛", "🎉"], 80); s.jingle(); }, 700); }
 
-    if (isNew && found.size === VARIANTS.length) setTimeout(() => { H.confetti(); H.sfx.jingle(); H.toast("🏆 Alle 100 Tiere gefunden! Das Gehege ist komplett!", 6000); }, 1400);
+    if (isNew && found.size === VARIANTS.length) setTimeout(() => { H.confetti(); H.sfx.jingle(); H.toast(`🏆 Alle ${TOTAL()} Tiere gefunden! Das Gehege ist komplett!`, 6000); }, 1400);
   }
 
   /* ---------- Verstecke: Tiere sitzen HINTER Türchen, Karten & Knöpfen ---------- */
@@ -539,7 +626,7 @@ const Animals = (() => {
     const w = Math.round(o.w || 64), svgH = (w * sp.H) / sp.W;
     const h = H.el("div", { class: "hider r-" + v.rarity + (o.edge ? " edge" : "") + (o.cls ? " " + o.cls : ""), style: `width:${w}px;height:${Math.round(o.edge ? svgH * 0.55 : svgH)}px;${css}` });
     const px = o.px || 0, py = o.py != null ? o.py : -Math.round(svgH * (o.rise || 0.58));
-    h.innerHTML = `<div class="w-in" style="--px:${px}px;--py:${py}px;animation-delay:-${(Math.random() * 12).toFixed(1)}s;animation-duration:${(12 + Math.random() * 7).toFixed(1)}s"><div class="${(o.flip ?? Math.random() < 0.5) ? "flipx" : ""}">${svg(v, { width: w })}</div></div>`;
+    h.innerHTML = `<div class="w-in" style="--px:${px}px;--py:${py}px;animation-delay:-${(Math.random() * 12).toFixed(1)}s;animation-duration:${(8 + Math.random() * 3).toFixed(1)}s"><div class="${(o.flip ?? Math.random() < 0.5) ? "flipx" : ""}">${svg(v, { width: w })}</div></div>`;
     h.addEventListener("click", (e) => { e.stopPropagation(); teleport(h, v); });
     legendFx(h.querySelector(".w-in"), v); markEscapee(h, v);
     if (o.modal) h.dataset.modal = "1";
@@ -560,7 +647,7 @@ const Animals = (() => {
     const parent = target.offsetParent; if (!parent) return null;
     const w = o.w || 64;
     const x = target.offsetLeft + rnd01(0.12, 0.88) * target.offsetWidth - w / 2;
-    return [parent, `left:${Math.round(x)}px;top:${target.offsetTop + (o.dy || 6)}px;z-index:${o.z || 1}`, { w, rise: 0.82 }];
+    return [parent, `left:${Math.round(x)}px;top:${target.offsetTop + (o.dy || 6)}px;z-index:${o.z || 1}`, { w, rise: 0.98 }];
   }
   const small = () => innerWidth < 600;
   // Feste Verstecke: Jedes Tier hat seinen Lieblingsplatz und versteckt sich immer nur dort.
@@ -569,10 +656,10 @@ const Animals = (() => {
   const doorSpot = (n) => () => {
     const d = document.querySelector(`[aria-label="Türchen ${n}"]`); if (!d || d.closest(".hidden") || d.classList.contains("open") || d.querySelector(".hider")) return null;
     const num = d.querySelector(".num"); if (!num) return null;
-    const w = Math.round(num.offsetWidth * 0.9);
-    return [d, `left:${Math.round(num.offsetLeft + (num.offsetWidth - w) / 2)}px;top:${Math.round(num.offsetTop + num.offsetHeight * 0.08)}px;z-index:0`, { w, rise: 0.62 }];
+    const w = Math.round(num.offsetWidth * 1.15);
+    return [d, `left:${Math.round(num.offsetLeft + (num.offsetWidth - w) / 2)}px;top:${Math.round(num.offsetTop + num.offsetHeight * 0.08)}px;z-index:0`, { w, rise: 0.9 }];
   };
-  const todaySpot = (k) => () => { const c = document.querySelectorAll("#today .today-card")[k]; return c ? behind(c, { w: small() ? 50 : 62 }) : null; };
+  const todaySpot = (k) => () => { const c = document.querySelectorAll("#today .today-card")[k]; return c ? behind(c, { w: small() ? 60 : 70 }) : null; };
   const SPOT_DEFS = {
     tuer3: doorSpot(3), tuer8: doorSpot(8), tuer12: doorSpot(12), tuer17: doorSpot(17), tuer21: doorSpot(21), tuer24: doorSpot(24), tuer5: doorSpot(5), tuer14: doorSpot(14),
     kranz: () => { const a = document.getElementById("hero-art"), wr = a && a.querySelector(".wreath"); if (!wr || a.querySelector(".hider")) return null; const w = Math.min(70, wr.offsetWidth * 0.42); return [a, `left:${Math.round(wr.offsetLeft + rnd01(0.15, 0.85 - w / wr.offsetWidth) * wr.offsetWidth)}px;top:${Math.round(wr.offsetTop + wr.offsetHeight * 0.35)}px;z-index:1`, { w, rise: 0.7 }]; },
@@ -597,10 +684,10 @@ const Animals = (() => {
   function hideLoop() {
     if (document.hidden || document.querySelector(".gehege-overlay")) return;
     const onPage = [...hiders].filter((h) => h.isConnected && !h.dataset.modal).length;
-    if (onPage >= (small() ? 2 : 3)) return;
+    if (onPage >= (small() ? 3 : 4)) return;
     const v = pickVariant(); if (!v) return;
     const spot = SPOT_DEFS[spotOf(v)](); if (!spot || !spot[0]) return;
-    const o = { ...spot[2], life: 50000 + Math.random() * 50000 };
+    const o = { ...spot[2], life: 90000 + Math.random() * 60000 }; // länger sichtbar
     if (o.edge) o.py = 0;
     const h = makeHider(v, spot[0], spot[1], o);
     if (o.edge) placeEdge(h, o);
@@ -622,7 +709,7 @@ const Animals = (() => {
   }
 
   function updateBtn(bump) {
-    btn.querySelector(".g-count").textContent = `${found.size}/100`;
+    btn.querySelector(".g-count").textContent = `${found.size}/${TOTAL()}`;
     if (bump) { btn.classList.remove("bump"); void btn.offsetWidth; btn.classList.add("bump"); }
   }
 
@@ -642,7 +729,7 @@ const Animals = (() => {
     const tabStall = H.el("button", { class: "g-tab", text: "Stall" });
     const area = H.el("div", { class: "g-area" });
     ov.append(H.el("div", { class: "g-head" },
-      H.el("div", {}, H.el("h2", { text: "Utes Tiergehege" }), H.el("div", { class: "g-sub", text: `${found.size} von 100 Tieren gefunden` })),
+      H.el("div", {}, H.el("h2", { text: "Utes Tiergehege" }), H.el("div", { class: "g-sub", text: `${found.size} von ${TOTAL()} Tieren gefunden` })),
       H.el("div", { class: "g-tabs" }, tabPen, resting() > 0 ? tabStall : null, tabAlbum, typeof Extras !== "undefined" ? tabBadges : null),
       H.el("button", { class: "modal-close", "aria-label": "Schließen", text: "✖", onclick: close })), area);
     const show = (which) => {
@@ -1334,7 +1421,7 @@ const Animals = (() => {
     const waiting = VARIANTS.filter((v) => !available(v)).length;
     if (typeof Extras !== "undefined" && Extras.hasXmasPhoto()) wrap.append(H.el("button", { class: "album-xmas", onclick: () => Extras.showXmasPhoto() }, H.el("b", { text: `Weihnachtsfoto ${CONFIG.year}` }), H.el("span", { text: "Alle zusammen vor dem Weihnachtsbaum – antippen zum Ansehen" })));
     wrap.append(sum, H.el("p", { class: "rar-hint", text: "Tippe auf ein gefundenes Tier, um sein Foto anzusehen. Die Tiere verstecken sich überall auf der Seite, seltene leuchten ein wenig. Die legendären kommen nur ganz selten vorbei – Augen offen halten! Und an drei ganz besonderen Tagen erscheint ein mythisches Tier, aber nur an diesem einen Tag." + (waiting ? ` ${waiting} Tiere ziehen erst im Laufe des Dezembers ein.` : "") }));
-    Object.keys(QUOTA).forEach((key) => {
+    Object.keys(ALL_QUOTA).forEach((key) => {
       const sp = SPECIES[key];
       const vs = VARIANTS.filter((v) => v.sp === key);
       const n = vs.filter((v) => found.has(v.id)).length;
@@ -1345,7 +1432,7 @@ const Animals = (() => {
         const card = H.el("div", { class: "album-card r-" + v.rarity + (has ? "" : " missing") + (locked ? " locked" : "") });
         const pic = H.el("div", { class: "album-pic" }); pic.innerHTML = svg(v, { fit: true });
         if (has && typeof Photos !== "undefined") { card.classList.add("has-photo"); card.title = "Foto ansehen"; card.onclick = () => Photos.show(v, { replay: true }); }
-        card.append(pic, H.el("b", { text: has ? v.name : "???" }), H.el("small", { text: has ? (v.title ? desc(v) : desc(v).replace(sp.name, "").replace(/^, /, "") || sp.name) : v.only && !has ? (decDay() === v.only ? "nur heute zu finden!" : decDay() > v.only || new Date() > new Date(CONFIG.year, 11, v.only, 23, 59) ? `erschien am ${v.only}. Dezember` : `erscheint nur am ${v.only}. Dezember`) : locked ? `zieht am ${v.from}. Dezember ein` : "noch nicht gefunden" }), H.el("div", { html: rarityChip(v) }));
+        card.append(pic, H.el("b", { text: has ? v.name : "???" }), H.el("small", { text: has ? (v.title ? desc(v) : desc(v).replace(sp.name, "").replace(/^, /, "") || sp.name) : v.only && !has ? (decDay() === v.only ? "nur heute zu finden!" : decDay() > v.only || new Date() > new Date(CONFIG.year, 11, v.only, 23, 59) ? `erschien am ${v.only}. Dezember` : `erscheint nur am ${v.only}. Dezember`) : locked ? `ab ${v.from}. Dezember zu finden` : "noch nicht gefunden" }), H.el("div", { html: rarityChip(v) }));
         grid.append(card);
       });
       wrap.append(H.el("h3", {}, sp.plural, H.el("span", { text: ` ${n}/${vs.length}` })), grid);
@@ -1353,6 +1440,18 @@ const Animals = (() => {
     area.append(wrap);
   }
 
+  // Tierpaket: einmal am Tag melden, welche neuen Tiere seit dem letzten Besuch eingezogen sind
+  function announcePack() {
+    if (App.preview) return;
+    let seen = []; try { seen = JSON.parse(localStorage.getItem(KEY + "-paket") || "[]"); } catch (e) {}
+    const fresh = VARIANTS.filter((v) => v.pack && v.from > PACK_DAY && App.isUnlocked(v.from) && !seen.includes(v.id));
+    if (!fresh.length) return;
+    try { localStorage.setItem(KEY + "-paket", JSON.stringify([...seen, ...fresh.map((v) => v.id)])); } catch (e) {}
+    const list = fresh.slice(0, 4).map((v) => `${v.name} (${SPECIES[v.sp].name})`);
+    const names = fresh.length > 4 ? list.join(", ") + ` und ${fresh.length - 4} weitere` : list.length > 1 ? list.slice(0, -1).join(", ") + " und " + list[list.length - 1] : list[0];
+    const verb = fresh.length === 1 ? "versteckt sich" : "verstecken sich";
+    setTimeout(() => H.notify(`🔎 Neu unterwegs: ${names} ${verb} ab heute auf der Seite – kannst du ${fresh.length === 1 ? "es" : "sie"} finden?`, 7000), 4500);
+  }
   // Meldung, wenn seit dem letzten Besuch eine neue Welle eingezogen ist
   function announceWaves() {
     if (App.preview) return;
@@ -1517,11 +1616,11 @@ const Animals = (() => {
     btn = H.el("button", { id: "gehege-btn", "aria-label": "Tiergehege öffnen" });
     btn.innerHTML = `<svg viewBox="0 0 40 30" width="30" height="22" aria-hidden="true"><g fill="#8a5a3b"><rect x="3" y="6" width="5" height="22" rx="2"/><rect x="17" y="6" width="5" height="22" rx="2"/><rect x="31" y="6" width="5" height="22" rx="2"/><rect x="0" y="11" width="40" height="4" rx="2"/><rect x="0" y="20" width="40" height="4" rx="2"/></g></svg><span>Gehege</span><span class="g-count"></span>`;
     btn.addEventListener("click", (e) => { e.stopPropagation(); H.sfx.boop(500); openGehege(); });
-    setTimeout(hideLoop, 2500); setTimeout(hideLoop, 6000); setInterval(hideLoop, 8000);
+    setTimeout(hideLoop, 2500); setTimeout(hideLoop, 6000); setInterval(hideLoop, 5000);
     setInterval(activityLoop, 7500);
     document.body.append(btn);
     updateBtn();
-    announceWaves();
+    announceWaves(); announcePack();
     setupInline();
     refreshPens();
     // Nachwuchs einmalig ankündigen
@@ -1534,5 +1633,5 @@ const Animals = (() => {
   }
 
   function sayRandom(text) { const cs = inlineCtrls.filter((c) => c.a.isConnected && !c.guest); if (cs.length) H.pick(cs).say(text, 3000); }
-  return { feedRound, mythAppear: () => { const v = mythToday(); if (v && !mythEl) mythAppear(v); }, BABIES, scrollPenTo, debugHide, spotOf, SPOT_KEYS, SPECIES, VARIANTS, RARITY, sayRandom, isFound: (id) => found.has(id), rename, refreshPens, hungryCount, updateHunger, ownedOf, celebrate, hideIn, clearIn, svg, inner, desc, init, openGehege, foundCount: () => found.size };
+  return { TOTAL, PACK_QUOTA, PACK_DAY, feedRound, mythAppear: () => { const v = mythToday(); if (v && !mythEl) mythAppear(v); }, BABIES, scrollPenTo, debugHide, spotOf, SPOT_KEYS, SPECIES, VARIANTS, RARITY, sayRandom, isFound: (id) => found.has(id), rename, refreshPens, hungryCount, updateHunger, ownedOf, celebrate, hideIn, clearIn, svg, inner, desc, init, openGehege, foundCount: () => found.size };
 })();
