@@ -2372,3 +2372,13 @@ body.is-busy .to-top { opacity: 0; pointer-events: none; }
 .hider .w-in::after { content: "✨"; position: absolute; right: -8px; top: -12px; font-size: 15px; pointer-events: none; animation: hiderSpark 1.1s ease-in-out infinite alternate; filter: drop-shadow(0 0 3px #fff); }
 @keyframes hiderSpark { from { opacity: .35; transform: scale(.8) rotate(0); } to { opacity: 1; transform: scale(1.15) rotate(20deg); } }
 @media (prefers-reduced-motion: reduce) { .hider .w-in::after { animation: none; } }
+
+/* ---------- Lieferung "Neue Album-Seiten" ---------- */
+.album-pkg .pkg-pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; width: 100%; margin: 6px 0 10px; }
+.album-pkg .pkg-page { background: #fffdf6; border: 1px solid #ecdfc5; border-radius: 10px; padding: 6px 4px 5px; box-shadow: 0 3px 8px rgba(80, 50, 20, .12); display: flex; flex-direction: column; align-items: center; gap: 2px; animation: pkgFly .6s cubic-bezier(.2, 1.3, .4, 1) calc(var(--i) * 110ms + .2s) both; }
+.album-pkg .pkg-ani { width: 100%; height: 52px; }
+.album-pkg .pkg-ani svg { width: 100%; height: 100%; }
+.album-pkg .pkg-page b { font: 700 11.5px "DM Sans", sans-serif; color: #1f3d33; }
+@keyframes pkgFly { from { opacity: 0; transform: translateY(-40px) rotate(calc((var(--i) - 3) * 6deg)) scale(.6); } to { opacity: 1; transform: none; } }
+.album-pkg .gift-msg { white-space: pre-line; }
+.gift-hint { white-space: normal !important; width: max-content; max-width: min(88vw, 340px); text-align: center; }

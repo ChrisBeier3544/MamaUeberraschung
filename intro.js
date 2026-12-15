@@ -64,7 +64,7 @@ const Intro = (() => {
     },
     {
       art: `<div class="ia-hide">${ani("waschbaer", "muetze")}<span class="ia-door">${door(12, "#2a4f42")}</span></div>`,
-      title: "100 Tiere suchen",
+      title: "Tiere suchen",
       lines: [
         "Überall auf der Seite verstecken sich Tiere: hinter Türchen, am Adventskranz, an den Rändern, in den Karten … Entdeckst du eins, tipp es an – dann zieht es bei dir ein, und du bekommst ein Polaroid-Foto.",
         "Manche Tiere sind selten, ganz wenige sind legendär – die glänzen golden. Und an drei ganz besonderen Tagen erscheint ein mythisches Tier – nur an diesem einen Tag!",

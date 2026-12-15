@@ -213,7 +213,7 @@ const Photos = (() => {
   };
 
   function scene(v) {
-    const d = mythData(v) || DATA[v.id] || ["fotobox", "", {}];
+    const d = mythData(v) || packData(v) || DATA[v.id] || ["fotobox", "", {}];
     const sc = SCENES[d[0]], o = d[2] || {};
     const a = Animals.inner(v);
     const s = Math.min(130 / a.W, 112 / a.H) * (sc.size || 1);
@@ -227,7 +227,18 @@ const Photos = (() => {
   // mythische Tiere bekommen ihr eigenes Foto und ihren eigenen Text
   const MYTH_TXT = { Aurora: "Ist auf einem Polarlicht ins Gehege geritten. Einfach so.", Selene: "Kam im Mondschein angehoppelt und bringt schöne Träume mit.", Stella: "Ist direkt vom Weihnachtsstern heruntergeschlichen." };
   const mythData = (v) => (v.rarity === "mythisch" ? ["polarlicht", MYTH_TXT[{ 6: "Aurora", 17: "Selene", 23: "Stella" }[v.only]] || "Ein Wunder, mitten im Gehege.", {}] : null);
-  const caption = (v) => (mythData(v) || DATA[v.id] || [])[1] || "";
+  // Tiere aus dem Paket "Neue Album-Seiten": eigene Szenen und Texte
+  const PACK_TXT = {
+    rentier: ["schnee", ["Übt heimlich schon mal Schlitten ziehen.", "Hat die rote Nase frisch poliert.", "Findet, das Geweih ist der beste Schalhalter.", "Hat einen Schneeengel gemacht – mit Geweih.", "Wartet auf den Weihnachtsmann. Seit Oktober."]],
+    eule: ["baum", ["Bleibt extra lange auf, um dich zu sehen.", "Weiß alles. Sagt aber nur die Hälfte.", "Hat die schönsten Augen im ganzen Gehege.", "Liest abends Gute-Nacht-Geschichten vor."]],
+    hoernchen: ["kekse", ["Hat 37 Nüsse versteckt und weiß noch, wo 3 sind.", "Teilt alles – außer Haselnüsse.", "Schwanz frisch gebürstet, bereit fürs Foto!", "Turnt am liebsten auf dem Kletterbaum."]],
+    alpaka: ["sofa", ["Die Frisur sitzt. Immer.", "Ist so flauschig, dass Kalle sich anlehnt.", "Summt leise, wenn es glücklich ist.", "Hat zum Foto extra die Wolle aufgeschüttelt.", "Kuscheln? Jederzeit!"]],
+    faultier: ["sofa", ["Hat sich für dieses Foto ganz schnell bewegt. Also, für seine Verhältnisse.", "Lächelt einfach immer.", "Meister im Mittagsschlaf – auch morgens."]],
+    kroete: ["bad", ["Ist eine Stunde lang zum Fotografen gelaufen.", "Trägt sein Zuhause immer dabei.", "Langsam, aber pünktlich zum Fototermin."]],
+    maus: ["kekse", ["Hat den Keks größer gemacht – durch Reinbeißen.", "Piepst vor Freude, wenn du vorbeikommst.", "Klein, aber mutig.", "Hat ein Krümelchen für dich übrig gelassen."]],
+  };
+  const packData = (v) => { if (!v.pack || !PACK_TXT[v.sp]) return null; const [sc, txt] = PACK_TXT[v.sp]; const k = Animals.VARIANTS.filter((x) => x.sp === v.sp).indexOf(v); return [sc, txt[Math.max(0, k) % txt.length], {}]; };
+  const caption = (v) => (mythData(v) || packData(v) || DATA[v.id] || [])[1] || "";
 
   /* ---------- Das Polaroid ---------- */
   const queue = [];

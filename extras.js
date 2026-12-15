@@ -388,7 +388,7 @@ const Extras = (() => {
     ["tuer31", "Die ganze Geschichte", "Alle 31 Kapitel gelöst.", "♛", () => solvedCount() >= 31],
     ["tier10", "Tierfreundin", "10 Tiere gefunden.", "10", () => Animals.foundCount() >= 10],
     ["tier50", "Tiersammlerin", "50 Tiere gefunden.", "50", () => Animals.foundCount() >= 50],
-    ["tier100", "Alle 100!", "Jedes einzelne Tier gefunden.", "100", () => Animals.foundCount() >= 100],
+    ["tier100", "Alle Tiere!", "Jedes einzelne Tier gefunden – auch die von den neuen Album-Seiten.", "★", () => Animals.foundCount() >= Animals.TOTAL()],
     ["mythos", "Mythenjägerin", "Ein mythisches Tier gefunden.", "✧", () => Animals.VARIANTS.some((v) => v.rarity === "mythisch" && Animals.isFound(v.id))],
     ["legende", "Legendär", "Alle fünf legendären Tiere gefunden.", "✦", () => Animals.VARIANTS.filter((v) => v.rarity === "legendaer").every((v) => Animals.isFound(v.id))],
     ["futter10", "Gute Fee", "10 Mal gefüttert.", "♥", () => S("fed") >= 10],
@@ -560,7 +560,7 @@ const Extras = (() => {
     const favs = found.length ? found.slice().sort((a, b) => Zoo.fedAt(b.id) - Zoo.fedAt(a.id))[0] : null;
     const tile = (n, l) => H.el("div", { class: "rv-tile" }, H.el("b", { text: n }), H.el("span", { text: l }));
     area.append(
-      H.el("div", { class: "rv-tiles" }, tile(solvedCount(), "Rätsel gelöst"), tile(`${found.length}/100`, "Tiere gefunden"), tile(S("fed"), "Mal gefüttert"), tile(Zoo.ownedList().length, "Dinge im Gehege"),
+      H.el("div", { class: "rv-tiles" }, tile(solvedCount(), "Rätsel gelöst"), tile(`${found.length}/${Animals.TOTAL()}`, "Tiere gefunden"), tile(S("fed"), "Mal gefüttert"), tile(Zoo.ownedList().length, "Dinge im Gehege"),
         tile(st.badges.length, "Abzeichen"), tile(Zoo.high("turm"), "Turm-Rekord"), tile(Zoo.high("waschbaer"), "Waschbär-Rekord"), tile(Zoo.high("pinguin"), "Pinguin-Rekord")),
       H.el("figure", { class: "rv-director" }, H.el("img", { src: "fotos/portrait.jpg", alt: "", onerror: (e) => e.target.parentElement.remove() }), H.el("figcaption", {}, H.el("b", { text: "Die Gehege-Direktorin" }), H.el("span", { text: "31 Kapitel, ein Winterparadies – und alle Tiere lieben sie." }))),
       H.el("h3", { text: "Vorher und nachher" }),
@@ -656,7 +656,7 @@ const Extras = (() => {
       block("Wintergäste", "Die Fledermäuse & die Meisen"),
       block("Besondere Gäste", "Der Nikolaus", "Der Weihnachtsmann", "Die Nachbarinnen vom Lindenweg"),
       found.length ? H.el("div", { class: "cr-block" }, H.el("small", { text: "Bewohnerinnen und Bewohner" }), H.el("div", { class: "cr-cast" }, ...found.map((v) => H.el("span", {}, H.el("b", { text: v.name }), " ", H.el("i", { text: Animals.SPECIES[v.sp].name }))))) : null,
-      block("In Zahlen", `${solved} von 31 Kapiteln gelöst`, `${found.length} von 100 Tieren gefunden`, `${Zoo.ownedList().length} Dinge gebaut`),
+      block("In Zahlen", `${solved} von 31 Kapiteln gelöst`, `${found.length} von ${Animals.TOTAL()} Tieren gefunden`, `${Zoo.ownedList().length} Dinge gebaut`),
       block("Idee, Geschichte & ganz viel Liebe", "Chris"),
       H.el("div", { class: "cr-end" }, H.el("b", { text: "Danke, dass du dabei warst." }), H.el("span", { text: "Frohes neues Jahr, Ute!" }), H.el("em", { text: "Das Gehege bleibt für dich geöffnet." })));
     const close = () => { ov.classList.add("out"); setTimeout(() => ov.remove(), 600); document.body.style.overflow = ""; };
