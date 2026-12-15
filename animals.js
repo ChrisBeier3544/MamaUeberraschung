@@ -438,6 +438,15 @@ const Animals = (() => {
   const PACK_NAMES = "Rudolf Komet Blitz Donner Tänzer Hedwig Udo Eulalia Kauzi Flitz Hazel Pinsel Buschi Paco Wolke Fluffi Pablo Pancho Schlummi Gemach Lenz Kassiopeia Turbo Shelly Pieps Fips Emmentaler Mausi".split(" ");
   const PACK_ACC = ["", "schal", "muetze", "schleife", "blume", "fliege", "brille"], PACK_RAR = ["haeufig", "selten", "haeufig", "sehrselten", "selten"], PACK_DAY = 15;
   { let ni = 0; Object.keys(PACK_QUOTA).forEach((key, si) => { const sp = SPECIES[key]; for (let i = 0; i < PACK_QUOTA[key]; i++) VARIANTS.push({ id: VARIANTS.length, sp: key, col: i % sp.colors.length, acc: PACK_ACC[(i * 3 + si) % PACK_ACC.length], accColor: ACC_COLORS[(i * 2 + si) % ACC_COLORS.length], name: PACK_NAMES[ni++], rarity: PACK_RAR[i], from: PACK_DAY, pack: true }); }); }
+  // nach und nach einziehen: am 15.12. von jeder Art eins, danach bis zum 30.12. täglich ein bis zwei (seltene eher später)
+  {
+    const pack = VARIANTS.filter((v) => v.pack), byIdx = (v) => pack.filter((x) => x.sp === v.sp).indexOf(v);
+    const RANK = { haeufig: 0, selten: 1, sehrselten: 2 };
+    const first = Object.keys(PACK_QUOTA).map((sp) => pack.find((v) => v.sp === sp));
+    const rest = pack.filter((v) => !first.includes(v)).sort((a, b) => RANK[a.rarity] - RANK[b.rarity] || byIdx(a) - byIdx(b) || Object.keys(PACK_QUOTA).indexOf(a.sp) - Object.keys(PACK_QUOTA).indexOf(b.sp));
+    first.forEach((v) => (v.from = PACK_DAY));
+    rest.forEach((v, k) => (v.from = PACK_DAY + 1 + Math.floor((k * 15) / rest.length)));
+  }
   const ALL_QUOTA = { ...QUOTA, ...PACK_QUOTA };
   const TOTAL = () => VARIANTS.length;
 
@@ -1431,6 +1440,16 @@ const Animals = (() => {
     area.append(wrap);
   }
 
+  // Tierpaket: einmal am Tag melden, welche neuen Tiere seit dem letzten Besuch eingezogen sind
+  function announcePack() {
+    if (App.preview) return;
+    let seen = []; try { seen = JSON.parse(localStorage.getItem(KEY + "-paket") || "[]"); } catch (e) {}
+    const fresh = VARIANTS.filter((v) => v.pack && v.from > PACK_DAY && App.isUnlocked(v.from) && !seen.includes(v.id));
+    if (!fresh.length) return;
+    try { localStorage.setItem(KEY + "-paket", JSON.stringify([...seen, ...fresh.map((v) => v.id)])); } catch (e) {}
+    const names = fresh.slice(0, 4).map((v) => `${v.name} (${SPECIES[v.sp].name})`).join(", ") + (fresh.length > 4 ? ` und ${fresh.length - 4} weitere` : "");
+    setTimeout(() => H.notify(`📖 Neu eingezogen: ${names}. Halt die Augen offen!`, 6500), 4500);
+  }
   // Meldung, wenn seit dem letzten Besuch eine neue Welle eingezogen ist
   function announceWaves() {
     if (App.preview) return;
@@ -1599,7 +1618,7 @@ const Animals = (() => {
     setInterval(activityLoop, 7500);
     document.body.append(btn);
     updateBtn();
-    announceWaves();
+    announceWaves(); announcePack();
     setupInline();
     refreshPens();
     // Nachwuchs einmalig ankündigen
