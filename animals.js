@@ -539,7 +539,7 @@ const Animals = (() => {
     const w = Math.round(o.w || 64), svgH = (w * sp.H) / sp.W;
     const h = H.el("div", { class: "hider r-" + v.rarity + (o.edge ? " edge" : "") + (o.cls ? " " + o.cls : ""), style: `width:${w}px;height:${Math.round(o.edge ? svgH * 0.55 : svgH)}px;${css}` });
     const px = o.px || 0, py = o.py != null ? o.py : -Math.round(svgH * (o.rise || 0.58));
-    h.innerHTML = `<div class="w-in" style="--px:${px}px;--py:${py}px;animation-delay:-${(Math.random() * 12).toFixed(1)}s;animation-duration:${(12 + Math.random() * 7).toFixed(1)}s"><div class="${(o.flip ?? Math.random() < 0.5) ? "flipx" : ""}">${svg(v, { width: w })}</div></div>`;
+    h.innerHTML = `<div class="w-in" style="--px:${px}px;--py:${py}px;animation-delay:-${(Math.random() * 12).toFixed(1)}s;animation-duration:${(8 + Math.random() * 3).toFixed(1)}s"><div class="${(o.flip ?? Math.random() < 0.5) ? "flipx" : ""}">${svg(v, { width: w })}</div></div>`;
     h.addEventListener("click", (e) => { e.stopPropagation(); teleport(h, v); });
     legendFx(h.querySelector(".w-in"), v); markEscapee(h, v);
     if (o.modal) h.dataset.modal = "1";
@@ -560,7 +560,7 @@ const Animals = (() => {
     const parent = target.offsetParent; if (!parent) return null;
     const w = o.w || 64;
     const x = target.offsetLeft + rnd01(0.12, 0.88) * target.offsetWidth - w / 2;
-    return [parent, `left:${Math.round(x)}px;top:${target.offsetTop + (o.dy || 6)}px;z-index:${o.z || 1}`, { w, rise: 0.82 }];
+    return [parent, `left:${Math.round(x)}px;top:${target.offsetTop + (o.dy || 6)}px;z-index:${o.z || 1}`, { w, rise: 0.98 }];
   }
   const small = () => innerWidth < 600;
   // Feste Verstecke: Jedes Tier hat seinen Lieblingsplatz und versteckt sich immer nur dort.
@@ -569,10 +569,10 @@ const Animals = (() => {
   const doorSpot = (n) => () => {
     const d = document.querySelector(`[aria-label="Türchen ${n}"]`); if (!d || d.closest(".hidden") || d.classList.contains("open") || d.querySelector(".hider")) return null;
     const num = d.querySelector(".num"); if (!num) return null;
-    const w = Math.round(num.offsetWidth * 0.9);
-    return [d, `left:${Math.round(num.offsetLeft + (num.offsetWidth - w) / 2)}px;top:${Math.round(num.offsetTop + num.offsetHeight * 0.08)}px;z-index:0`, { w, rise: 0.62 }];
+    const w = Math.round(num.offsetWidth * 1.15);
+    return [d, `left:${Math.round(num.offsetLeft + (num.offsetWidth - w) / 2)}px;top:${Math.round(num.offsetTop + num.offsetHeight * 0.08)}px;z-index:0`, { w, rise: 0.9 }];
   };
-  const todaySpot = (k) => () => { const c = document.querySelectorAll("#today .today-card")[k]; return c ? behind(c, { w: small() ? 50 : 62 }) : null; };
+  const todaySpot = (k) => () => { const c = document.querySelectorAll("#today .today-card")[k]; return c ? behind(c, { w: small() ? 60 : 70 }) : null; };
   const SPOT_DEFS = {
     tuer3: doorSpot(3), tuer8: doorSpot(8), tuer12: doorSpot(12), tuer17: doorSpot(17), tuer21: doorSpot(21), tuer24: doorSpot(24), tuer5: doorSpot(5), tuer14: doorSpot(14),
     kranz: () => { const a = document.getElementById("hero-art"), wr = a && a.querySelector(".wreath"); if (!wr || a.querySelector(".hider")) return null; const w = Math.min(70, wr.offsetWidth * 0.42); return [a, `left:${Math.round(wr.offsetLeft + rnd01(0.15, 0.85 - w / wr.offsetWidth) * wr.offsetWidth)}px;top:${Math.round(wr.offsetTop + wr.offsetHeight * 0.35)}px;z-index:1`, { w, rise: 0.7 }]; },
@@ -597,10 +597,10 @@ const Animals = (() => {
   function hideLoop() {
     if (document.hidden || document.querySelector(".gehege-overlay")) return;
     const onPage = [...hiders].filter((h) => h.isConnected && !h.dataset.modal).length;
-    if (onPage >= (small() ? 2 : 3)) return;
+    if (onPage >= (small() ? 3 : 4)) return;
     const v = pickVariant(); if (!v) return;
     const spot = SPOT_DEFS[spotOf(v)](); if (!spot || !spot[0]) return;
-    const o = { ...spot[2], life: 50000 + Math.random() * 50000 };
+    const o = { ...spot[2], life: 90000 + Math.random() * 60000 }; // länger sichtbar
     if (o.edge) o.py = 0;
     const h = makeHider(v, spot[0], spot[1], o);
     if (o.edge) placeEdge(h, o);
@@ -1517,7 +1517,7 @@ const Animals = (() => {
     btn = H.el("button", { id: "gehege-btn", "aria-label": "Tiergehege öffnen" });
     btn.innerHTML = `<svg viewBox="0 0 40 30" width="30" height="22" aria-hidden="true"><g fill="#8a5a3b"><rect x="3" y="6" width="5" height="22" rx="2"/><rect x="17" y="6" width="5" height="22" rx="2"/><rect x="31" y="6" width="5" height="22" rx="2"/><rect x="0" y="11" width="40" height="4" rx="2"/><rect x="0" y="20" width="40" height="4" rx="2"/></g></svg><span>Gehege</span><span class="g-count"></span>`;
     btn.addEventListener("click", (e) => { e.stopPropagation(); H.sfx.boop(500); openGehege(); });
-    setTimeout(hideLoop, 2500); setTimeout(hideLoop, 6000); setInterval(hideLoop, 8000);
+    setTimeout(hideLoop, 2500); setTimeout(hideLoop, 6000); setInterval(hideLoop, 5000);
     setInterval(activityLoop, 7500);
     document.body.append(btn);
     updateBtn();

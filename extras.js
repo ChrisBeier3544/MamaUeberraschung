@@ -11,7 +11,8 @@ const Extras = (() => {
   const load = () => { try { const r = localStorage.getItem(KEY); if (r) st = Object.assign(st, JSON.parse(r)); } catch (e) {} };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
   const dkey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-  const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  // Startwert pro Tag – gut durchgemischt, damit benachbarte Tage wirklich verschieden ausfallen (Wetter, Tagebuch, Tier des Tages …)
+  const seedOf = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) % 2147483646 + 1; };
   const rnd = (seed) => { let x = seed || 1; return () => (x = (x * 16807) % 2147483647) / 2147483647; };
   // Tag im Dezember (1–31), davor 0, danach 32
   const dayNum = () => { const d = new Date(); if (d.getFullYear() < CONFIG.year || (d.getFullYear() === CONFIG.year && d.getMonth() < 11)) return 0; if (d.getFullYear() > CONFIG.year) return 32; return d.getDate(); };
@@ -229,10 +230,16 @@ const Extras = (() => {
     if (type === "door" && App.isSolved(23) && !st.xmasPhoto && !document.querySelector(".xp-wrap")) whenFree(xmasPhoto, 2500);
   }
   const OPEN = {
-    schnee: ["Heute hat es den ganzen Tag geschneit.", "Draußen tanzen die Schneeflocken.", "Schnee, Schnee, Schnee – die Pinguine sind im Glück."],
-    sonne: ["Heute hat die Wintersonne geschienen.", "Was für ein klarer, sonniger Tag!", "Die Sonne hat unsere Nasen gewärmt."],
-    wolkig: ["Heute war es grau und gemütlich.", "Dicke Wolken, aber gute Laune.", "Ein ruhiger, wolkiger Tag im Gehege."],
-    nebel: ["Heute Morgen war alles in Nebel gehüllt.", "Im Nebel haben wir Verstecken gespielt.", "So neblig, dass Rocky sich zweimal verlaufen hat."],
+    schnee: ["Heute hat es den ganzen Tag geschneit.", "Draußen tanzen die Schneeflocken.", "Schnee, Schnee, Schnee – die Pinguine sind im Glück.", "Die Hasen haben lauter kleine Herzen in den Schnee gehoppelt.", "Der Elefant hat versucht, Schneeflocken mit dem Rüssel zu fangen.", "Wir hatten eine Schneeballschlacht. Die Pinguine haben ein bisschen geschummelt."],
+    sonne: ["Heute hat die Wintersonne geschienen.", "Was für ein klarer, sonniger Tag!", "Die Sonne hat unsere Nasen gewärmt.", "Die Katzen haben den ganzen Tag im Sonnenfleck gedöst.", "Bei so viel Sonne hat sogar der Igel gelächelt.", "Die Schafe haben ihre Wolle in der Sonne aufgeplustert – wie kleine Wolken."],
+    wolkig: ["Heute war es grau und gemütlich.", "Dicke Wolken, aber gute Laune.", "Ein ruhiger, wolkiger Tag im Gehege.", "Die Otter haben die Wolken gezählt und sich bei 37 verzählt.", "Eine Wolke sah aus wie ein Keks. Seitdem haben alle Hunger.", "Grauer Himmel, warme Kuscheldecken – perfekt."],
+    nebel: ["Heute Morgen war alles in Nebel gehüllt.", "Im Nebel haben wir Verstecken gespielt – die Giraffe hat trotzdem immer verloren.", "Im Nebel sahen alle Schneemänner aus wie Pinguine.", "Der Nebel war so dick, dass die Enten im Gänsemarsch gelaufen sind.", "Die Füchse haben im Nebel Gruselgeschichten erzählt. Ganz harmlose, versprochen.", "Im Nebel hat der Elefant extra leise getrampelt, um niemanden zu erschrecken."],
+  };
+  // Rocky passend zur Geschichte: erst Keksdieb, ab dem 21. geläutert, ab Silvester Wachmann
+  const ROCKY = {
+    dieb: ["Rocky hat heute auffällig unschuldig geguckt. Sehr verdächtig.", "Rocky behauptet, die Keksdose sei ganz von allein aufgegangen.", "Rocky hat beim Strohaufschütteln drei Nüsse gefunden. Reiner Zufall, sagt er.", "Rocky hat sich eine Mütze aus Laub gebastelt und nennt sie Tarnung."],
+    brav: ["Rocky hat heute freiwillig die Kekse gezählt. Alle waren noch da!", "Rocky hat am Plätzchenstand geholfen und kein einziges stibitzt.", "Rocky trägt seine Postmütze voller Stolz und grüßt jeden Besucher.", "Rocky hat einen verlorenen Ball zurückgebracht – ganz ohne Hintergedanken."],
+    wache: ["Wachmann Rocky hat seine Mütze geputzt, bis sie glänzt.", "Wachmann Rocky hat die Vorräte bewacht – und nur ein einziges Mal geschnuppert."],
   };
   const CLOSE = ["Ich bin gespannt auf morgen.", "Jetzt kuschle ich mich ein. Gute Nacht!", "Danke, Ute. Für alles.", "Was für ein schöner Tag.", "Morgen wird bestimmt wieder wunderbar.", "Ich träume heute sicher von Mandarinen."];
   const DAYCLOSE = ["Mal sehen, was der Tag noch bringt.", "Ich bin gespannt, was heute noch passiert.", "Später schreibe ich weiter.", "Der Tag ist ja noch jung."];
@@ -241,7 +248,10 @@ const Extras = (() => {
     const [y, m, d] = k.split("-").map(Number);
     const r = rnd(seedOf(k));
     const w = (() => { const x = rnd(seedOf(k))(); return x < 0.4 ? "schnee" : x < 0.65 ? "sonne" : x < 0.85 ? "wolkig" : "nebel"; })();
-    const lines = [OPEN[w][Math.floor(r() * 3)]];
+    r(); // der erste Zufallswert bestimmt schon das Wetter – sonst stünde bei gleichem Wetter immer derselbe Satz da
+    const lines = [OPEN[w][Math.floor(r() * OPEN[w].length)]];
+    const rk = y > (typeof CONFIG !== "undefined" ? CONFIG.year : 2026) || (m === 12 && d === 31) ? ROCKY.wache : m === 12 && d >= 21 ? ROCKY.brav : ROCKY.dieb;
+    if (r() < 0.3) lines.push(rk[Math.floor(r() * rk.length)]);
     if (lg.door) lines.push("Ute hat das Rätsel des Tages gelöst – ganz schön clever!");
     if (lg.bought.length) lines.push(`Neu bei uns: ${lg.bought.join(", ")}. Alle sind begeistert.`);
     if (lg.found) lines.push(lg.found === 1 ? "Ein neues Tier ist bei uns eingezogen." : `${lg.found} neue Tiere sind bei uns eingezogen.`);
