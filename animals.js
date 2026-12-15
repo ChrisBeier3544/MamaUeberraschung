@@ -378,7 +378,7 @@ const Animals = (() => {
 
   /* ---------- 100 Varianten ---------- */
   const QUOTA = { capy: 9, waschbaer: 7, katze: 8, hund: 8, giraffe: 5, fuchs: 6, panda_rot: 5, pinguin: 6, igel: 5, hase: 6, schaf: 6, schwein: 5, elefant: 5, otter: 6, ente: 6, baer: 7 };
-  const NAMES = ("Kalle Mimi Rocky Bello Frieda Paul Luna Oskar Emma Bruno Lotte Max Fritzi Hugo Nala Theo Paula Krümel Pünktchen Wilma Otto Ella Socke Flocke Balu Mia Henri Lilli Rudi Greta " +
+  const NAMES = ("Kalle Mimi Rocky Bello Frieda Paul Luna Oskar Emma Bruno Lotta Max Fritzi Hugo Nala Theo Paula Krümel Pünktchen Wilma Otto Ella Socke Flocke Balu Mia Henri Lilli Rudi Greta " +
     "Schnuffel Mocca Tilda Karl Pippa Bobby Hanni Nanni Zimt Keks Muffin Toffee Pepper Ida Anton Fiete Merle Smilla Jakob Lenny Berta Erna Gustav Rosi Hilde Elvis Dotty Tiger Puschel Bonnie " +
     "Clyde Wuschel Sternchen Dante Fanny Leo Lola Mats Nele Ole Pia Rosa Sam Tessa Uli Vicky Willi Xaver Yuki Zora Benno Carla Dora Egon Fussel Gisela Hector Ingo Juli Kiki Lumpi Moritz " +
     "Nugget Olga Pommes Quark Rübe Sissi Trudi Vroni Wanda").split(" ");
