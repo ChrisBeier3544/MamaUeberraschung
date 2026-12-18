@@ -2382,3 +2382,18 @@ body.is-busy .to-top { opacity: 0; pointer-events: none; }
 @keyframes pkgFly { from { opacity: 0; transform: translateY(-40px) rotate(calc((var(--i) - 3) * 6deg)) scale(.6); } to { opacity: 1; transform: none; } }
 .album-pkg .gift-msg { white-space: pre-line; }
 .gift-hint { white-space: normal !important; width: max-content; max-width: min(88vw, 340px); text-align: center; }
+/* Neue Deko (Päckchen 18.12.) */
+.zoo-scene .dk-wheel { transform-box: fill-box; transform-origin: 50% 50%; animation: dkWheel 40s linear infinite; }
+.zoo-scene .zin.fx-fast .dk-wheel { animation-duration: 4s; }
+.zoo-scene .dk-bob { animation: dkBob 5s ease-in-out infinite; }
+.zoo-scene .dk-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: dkFlame 1.3s ease-in-out infinite alternate; }
+.zoo-scene .dk-steam { animation: dkSteam 2.6s ease-in-out infinite; }
+.zin.fx-drive { animation: fxDrive 3s ease-in-out; }
+.zin.fx-float { animation: fxFloat 3s ease-in-out; }
+@keyframes dkWheel { to { transform: rotate(360deg); } }
+@keyframes dkBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+@keyframes dkFlame { from { transform: scaleY(.85); opacity: .85 } to { transform: scaleY(1.12); opacity: 1 } }
+@keyframes dkSteam { 0% { opacity: 0; transform: translateY(4px) } 40% { opacity: .9 } 100% { opacity: 0; transform: translateY(-8px) } }
+@keyframes fxDrive { 0%,100% { transform: translateX(0) } 40% { transform: translateX(-60px) } 60% { transform: translateX(-60px) } }
+@keyframes fxFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-30px) } }
+@media (prefers-reduced-motion: reduce) { .zoo-scene .dk-wheel, .zoo-scene .dk-bob, .zoo-scene .dk-flame, .zoo-scene .dk-steam { animation: none; } }

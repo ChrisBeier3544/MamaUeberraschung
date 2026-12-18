@@ -100,6 +100,30 @@ const Zoo = (() => {
     ["teddy", "Teddybär", 45, "Wohnt auf der Kuschelhöhle.", [68, 284, 56, 50]],
     ["sternschnuppe", "Sternschnuppe", 60, "Wer sie sieht, darf sich etwas wünschen.", [56, 50, 138, 76]],
   ];
+  // Deko-Päckchen (kommt am 18.12. per Tierpost): eigene Shop-Rubrik „Neue Deko“
+  const DEKO_DAY = 18;
+  const DEKO = [
+    ["schlitten", "Holzschlitten", 35, "Für wilde Fahrten den Hügel hinunter.", [-51.6, -27.6, 103.2, 27.6]],
+    ["schneeballen", "Schneeball-Pyramide", 20, "Vorrat für die nächste Schneeballschlacht.", [-51.6, -36.0, 103.2, 36.0]],
+    ["weihnachtsstern", "Weihnachtsstern", 25, "Leuchtend rot im goldenen Topf.", [-51.6, -48.0, 103.2, 48.0]],
+    ["mistel", "Mistelzweig", 25, "Wer darunter steht, bekommt einen Nasenstupser.", [-51.6, -49.2, 103.2, 49.2]],
+    ["wegweiser", "Wegweiser „Nordpol“", 30, "Nur 3.000 km – fast um die Ecke.", [-55.9, -62.4, 111.8, 62.4]],
+    ["zuckerstangen", "Zuckerstangen", 40, "Rot-weiß gestreift am Wegrand.", [-51.6, -46.8, 103.2, 46.8]],
+    ["holzrentier", "Holzrentier", 40, "Aus Birkenholz – hält ganz still.", [-51.6, -60.0, 103.2, 60.0]],
+    ["geschenke", "Geschenkestapel", 45, "Was da wohl drin ist?", [-55.9, -55.9, 111.8, 55.9]],
+    ["nussknacker", "Nussknacker", 50, "Steht stramm und knackt jede Nuss.", [-60.2, -67.9, 120.4, 67.9]],
+    ["lebkuchenhaus", "Lebkuchenhaus", 55, "Mit Zuckerguss – bitte nicht anknabbern!", [-60.2, -60.2, 120.4, 60.2]],
+    ["schwibbogen", "Schwibbogen", 60, "Erzgebirgischer Lichterbogen mit sieben Kerzen.", [-64.5, -68.2, 129.0, 68.2]],
+    ["futterkrippe", "Futterkrippe", 30, "Mit frischem Heu für hungrige Mäuler.", [-55.9, -39.0, 111.8, 39.0]],
+    ["schneeburg", "Schneeburg", 110, "Mit Zinnen, Türmchen und Fähnchen.", [-53.3, -69.4, 106.6, 69.4]],
+    ["bratapfel", "Bratapfel-Bude", 120, "Duftet nach Zimt und Vanillesoße.", [-60.2, -54.6, 120.4, 54.6]],
+    ["rentierschlitten", "Rentierschlitten", 150, "Mit Glöckchen – fast wie beim Weihnachtsmann.", [-64.5, -63.0, 129.0, 63.0]],
+    ["pavillon", "Musikpavillon", 180, "Hier spielt sonntags das Tier-Orchester.", [-61.9, -93.6, 123.8, 93.6]],
+    ["baumhaus", "Baumhaus", 200, "Mit Strickleiter und Ausguck.", [-77.4, -115.2, 154.8, 115.2]],
+    ["ballon", "Heißluftballon", 220, "Schwebt über dem Gehege – mit Rundblick.", [-64.5, -82.5, 129.0, 82.5]],
+    ["riesenrad", "Mini-Riesenrad", 240, "Dreht sich ganz langsam – auch für Faultiere.", [-77.4, -105.3, 154.8, 105.3]],
+    ["bimmelbahn", "Bimmelbahn", 250, "Tschu-tschu! Eine Runde quer durchs Gehege.", [-58.5, -66.0, 117.0, 66.0]],
+  ];
   /* ---------- Futter: jede Tierart frisst etwas anderes ---------- */
   const FOOD = {
     capy: ["Mandarine", `<circle cx="20" cy="22" r="13" fill="#ff9f1c"/><circle cx="15" cy="17" r="3.5" fill="#ffc46b"/><path d="M20 9 q7 -7 12 -2 q-7 3 -12 2z" fill="#4caf50"/>`],
@@ -141,7 +165,7 @@ const Zoo = (() => {
     st.coins -= price; st.food[sp] = foodCount(sp) + qty; save(); refresh(); return true;
   }
 
-  const ALL = [...ITEMS, ...EXTRAS, ...SMALL];
+  const ALL = [...ITEMS, ...EXTRAS, ...SMALL, ...DEKO];
   const anchorOf = (key) => { const [x, y, w, h] = info(key)[4]; const [dx, dy] = off(key); return [x + w / 2 + dx, Math.max(300, Math.min(585, y + h + 6 + dy))]; };
   const info = (key) => ALL.find((i) => i[0] === key);
   const dayOfItem = (key) => +Object.keys(STORY).find((d) => STORY[d].item === key) || 0;
@@ -219,6 +243,143 @@ const Zoo = (() => {
     sternschnuppe: () => `<path d="M70 110 Q120 96 160 80" stroke="#fff6c9" stroke-width="5" stroke-linecap="round" opacity=".7" fill="none"/><path d="M90 108 Q125 98 158 84" stroke="#ffe28a" stroke-width="2" fill="none"/><polygon points="170,62 175,74 188,75 178,83 181,96 170,89 159,96 162,83 152,75 165,74" fill="#ffd84d"/>`,
     statue: () => `<rect x="226" y="482" width="70" height="30" fill="#d9d2c6"/><rect x="220" y="476" width="82" height="8" fill="#ece6dc"/><g transform="translate(228 430) scale(.55)">${typeof Animals !== "undefined" ? Animals.inner({ sp: "capy", col: 2, acc: "krone" }).content : ""}</g>`,
   };
+  // Neue Deko: Zeichnung um den Fußpunkt (0|0), der Bauplatz setzt sie an ihren Ort
+  Object.assign(DRAW, {
+    schlitten: () => `<g transform="translate(-44.4 -78.0) scale(0.6)">${`
+  <path d="M30 122 h96 q14 0 14 -12" stroke="#9c6b45" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M42 122 v-14 M112 122 v-14" stroke="#9c6b45" stroke-width="5"/>
+  <rect x="34" y="96" width="92" height="14" rx="4" fill="#c0392b"/>
+  <path d="M40 103 h80" stroke="#e85d75" stroke-width="3"/>
+  <rect x="36" y="86" width="16" height="12" rx="3" fill="#7a5537"/>`}</g>`,
+    schneeballen: () => `<g transform="translate(-44.4 -78.0) scale(0.6)">${[[60,118],[80,118],[100,118],[70,100],[90,100],[80,82]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#cfe3f0" stroke-width="2"/><circle cx="${x-3}" cy="${y-4}" r="3" fill="#eef7fd"/>`).join("")}</g>`,
+    weihnachtsstern: () => `<g transform="translate(-44.4 -78.0) scale(0.6)">${`
+  <path d="M64 130 l-4 -28 h40 l-4 28z" fill="#d9a62b"/><rect x="58" y="98" width="44" height="8" rx="3" fill="#f0c04a"/>
+  ${[0,60,120,180,240,300].map(a=>`<ellipse cx="80" cy="74" rx="8" ry="18" fill="#d32f3f" transform="rotate(${a} 80 88)"/>`).join("")}
+  ${[30,90,150,210,270,330].map(a=>`<ellipse cx="80" cy="78" rx="5" ry="11" fill="#4f9a55" transform="rotate(${a} 80 92)" opacity=".85"/>`).join("")}
+  <circle cx="80" cy="88" r="5" fill="#ffd84d"/>`}</g>`,
+    mistel: () => `<g transform="translate(-44.4 -60.0) scale(0.6)">${`
+  <path d="M80 18 v40" stroke="#e85d75" stroke-width="3"/>
+  <path d="M68 58 q12 -8 24 0 q-4 10 -12 10 q-8 0 -12 -10z" fill="#e5383b"/>
+  <ellipse cx="66" cy="76" rx="16" ry="7" fill="#5fa84a" transform="rotate(-25 66 76)"/><ellipse cx="94" cy="76" rx="16" ry="7" fill="#5fa84a" transform="rotate(25 94 76)"/>
+  <ellipse cx="80" cy="84" rx="7" ry="15" fill="#6fbf58"/>
+  <circle cx="74" cy="72" r="4" fill="#fff"/><circle cx="84" cy="70" r="4" fill="#fff"/><circle cx="79" cy="77" r="4" fill="#fff"/>`}</g>`,
+    wegweiser: () => `<g transform="translate(-48.1 -84.5) scale(0.65)">${`
+  <rect x="76" y="40" width="8" height="90" fill="#7a5537"/>
+  <path d="M84 48 h50 l10 10 l-10 10 h-50z" fill="#c98f5a"/><text x="112" y="62" font-size="11" font-family="sans-serif" font-weight="700" fill="#5a3a22" text-anchor="middle">Nordpol</text>
+  <path d="M76 76 h-48 l-10 10 l10 10 h48z" fill="#b07a52"/><text x="48" y="90" font-size="10" font-family="sans-serif" font-weight="700" fill="#fff6e0" text-anchor="middle">Gehege</text>
+  <path d="M72 40 q8 -10 16 0z" fill="#fff"/><path d="M86 46 q24 -6 48 0 v4 h-48z" fill="#fff"/>`}</g>`,
+    zuckerstangen: () => `<g transform="translate(-44.4 -78.0) scale(0.6)">${[[46,0],[80,-8],[114,0]].map(([x,d])=>`<g><path d="M${x} 130 V${70+d} a12 12 0 0 1 24 0" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M${x} 130 V${70+d} a12 12 0 0 1 24 0" stroke="#e5383b" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="7 7"/></g>`).join("")}</g>`,
+    holzrentier: () => `<g transform="translate(-44.4 -78.0) scale(0.6)">${`
+  <rect x="50" y="80" width="56" height="20" rx="10" fill="#efe6d6" stroke="#cbbba1" stroke-width="2"/>
+  <path d="M56 98 v32 M68 98 v32 M90 98 v32 M100 98 v32" stroke="#efe6d6" stroke-width="7" stroke-linecap="round"/>
+  <path d="M100 86 l10 -26" stroke="#efe6d6" stroke-width="9" stroke-linecap="round"/>
+  <rect x="104" y="48" width="26" height="16" rx="7" fill="#efe6d6" stroke="#cbbba1" stroke-width="2"/>
+  <path d="M110 48 l-6 -16 m3 8 l-8 -4 M120 48 l6 -16 m-3 8 l8 -4" stroke="#7a5537" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="128" cy="56" r="3" fill="#e5383b"/><circle cx="116" cy="54" r="1.8" fill="#333"/>
+  <path d="M50 86 l-8 -6" stroke="#efe6d6" stroke-width="5" stroke-linecap="round"/>
+  <rect x="98" y="66" width="12" height="6" rx="3" fill="#e5383b"/>`}</g>`,
+    geschenke: () => `<g transform="translate(-48.1 -84.5) scale(0.65)">${`
+  <rect x="38" y="92" width="44" height="38" fill="#e5383b"/><rect x="56" y="92" width="8" height="38" fill="#ffd84d"/>
+  <rect x="84" y="102" width="40" height="28" fill="#58b6ff"/><rect x="84" y="112" width="40" height="7" fill="#fff"/>
+  <rect x="52" y="64" width="34" height="28" fill="#5fa84a"/><rect x="66" y="64" width="7" height="28" fill="#e5383b"/>
+  <path d="M69 64 q-14 -14 -4 -16 q6 0 4 16 q2 -16 8 -16 q10 2 -4 16" fill="#e5383b"/>
+  <path d="M60 92 q-10 -10 -2 -12 q4 0 2 12" fill="#ffd84d"/>`}</g>`,
+    nussknacker: () => `<g transform="translate(-51.8 -91.7) scale(0.7)">${`
+  <rect x="68" y="34" width="24" height="18" fill="#222"/><rect x="64" y="50" width="32" height="5" fill="#ffd84d"/>
+  <rect x="68" y="55" width="24" height="20" rx="3" fill="#f5c9a8"/><circle cx="75" cy="63" r="2" fill="#222"/><circle cx="85" cy="63" r="2" fill="#222"/>
+  <path d="M68 70 h24 v6 q-12 6 -24 0z" fill="#fff"/><path d="M72 69 h16" stroke="#7a5537" stroke-width="2"/>
+  <rect x="66" y="76" width="28" height="28" fill="#e5383b"/><path d="M80 76 v28" stroke="#ffd84d" stroke-width="3"/>
+  <rect x="56" y="78" width="10" height="22" rx="4" fill="#e5383b"/><rect x="94" y="78" width="10" height="22" rx="4" fill="#e5383b"/>
+  <rect x="66" y="102" width="28" height="5" fill="#222"/>
+  <rect x="68" y="107" width="10" height="20" fill="#2f5fbf"/><rect x="82" y="107" width="10" height="20" fill="#2f5fbf"/>
+  <rect x="62" y="126" width="36" height="5" rx="2" fill="#222"/>`}</g>`,
+    lebkuchenhaus: () => `<g transform="translate(-51.8 -91.0) scale(0.7)">${`
+  <rect x="46" y="80" width="68" height="50" fill="#b9733b"/>
+  <path d="M38 84 L80 46 L122 84z" fill="#a8622e"/><path d="M38 84 L80 46 L122 84" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round"/>
+  <path d="M42 84 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0 q6 6 12 0" stroke="#fff" stroke-width="3" fill="none"/>
+  <rect x="70" y="104" width="20" height="26" rx="10" fill="#7a4520"/><circle cx="85" cy="118" r="2" fill="#ffd84d"/>
+  <rect x="52" y="94" width="12" height="12" fill="#ffe28a" stroke="#fff" stroke-width="2"/><rect x="96" y="94" width="12" height="12" fill="#ffe28a" stroke="#fff" stroke-width="2"/>
+  <circle cx="62" cy="70" r="4" fill="#e5383b"/><circle cx="80" cy="60" r="4" fill="#5fa84a"/><circle cx="98" cy="70" r="4" fill="#58b6ff"/>`}</g>`,
+    schwibbogen: () => `<g transform="translate(-55.5 -98.25) scale(0.75)">${`
+  <path d="M22 128 A58 58 0 0 1 138 128" stroke="#7a5537" stroke-width="7" fill="none"/>
+  <rect x="18" y="124" width="124" height="7" rx="2" fill="#7a5537"/>
+  ${[-75,-50,-25,0,25,50,75].map(a=>{const r=58,x=80+r*Math.sin(a*Math.PI/180),y=128-r*Math.cos(a*Math.PI/180);return `<rect x="${x-2.5}" y="${y-14}" width="5" height="12" fill="#fff6e0"/><circle cx="${x}" cy="${y-19}" r="7" fill="#ffe28a" opacity=".45"/><path class="dk-flame" d="M${x} ${y-24} q4 5 0 8 q-4 -3 0 -8z" fill="#ffb02e"/>`}).join("")}
+  <path d="M52 124 v-18 l10 -10 l10 10 v18z" fill="#3b2a1f"/><path d="M92 124 l6 -26 l6 26z M100 124 l8 -20 l8 20z" fill="#3b2a1f"/>`}</g>`,
+    futterkrippe: () => `<g transform="translate(-48.1 -84.5) scale(0.65)">${`
+  <path d="M46 128 l10 -40 M114 128 l-10 -40" stroke="#7a5537" stroke-width="6" stroke-linecap="round"/>
+  <path d="M40 86 h80 l-10 24 h-60z" fill="#9c6b45"/>
+  <path d="M46 86 q6 -14 12 -2 q6 -16 12 -2 q6 -18 12 -2 q6 -16 12 -2 q6 -14 12 0" fill="#e8c46b"/>
+  <path d="M50 100 h60" stroke="#7a5537" stroke-width="2"/>`}</g>`,
+    schneeburg: () => `<g transform="translate(-45.88 -80.6) scale(0.62)">${`
+  <rect x="34" y="76" width="92" height="54" fill="#fff" stroke="#cfe3f0" stroke-width="2"/>
+  ${[34,56,78,100,118].map(x=>`<rect x="${x}" y="66" width="10" height="12" fill="#fff" stroke="#cfe3f0" stroke-width="2"/>`).join("")}
+  <rect x="20" y="58" width="26" height="72" fill="#fff" stroke="#cfe3f0" stroke-width="2"/><rect x="114" y="58" width="26" height="72" fill="#fff" stroke="#cfe3f0" stroke-width="2"/>
+  <path d="M18 58 L33 36 L48 58z M112 58 L127 36 L142 58z" fill="#eaf5fc" stroke="#cfe3f0" stroke-width="2"/>
+  <path d="M33 36 v-16 l14 5 l-14 5" fill="#e5383b" stroke="#7a5537" stroke-width="1.5"/>
+  <path d="M68 130 v-22 a12 12 0 0 1 24 0 v22z" fill="#a9d8ee"/>
+  <path d="M40 100 h20 M100 96 h16 M44 116 h14" stroke="#e3eef6" stroke-width="2"/>`}</g>`,
+    bratapfel: () => `<g transform="translate(-51.8 -91.0) scale(0.7)">${`
+  <rect x="34" y="78" width="92" height="52" fill="#9c6b45"/>
+  <path d="M26 80 h108 l-10 -26 h-88z" fill="#e5383b"/><path d="M38 54 v26 M56 54 v26 M74 54 v26 M92 54 v26 M110 54 v26" stroke="#fff" stroke-width="7"/>
+  <path d="M26 80 q9 8 18 0 q9 8 18 0 q9 8 18 0 q9 8 18 0 q9 8 18 0 q9 8 18 0" fill="#e5383b"/>
+  <rect x="30" y="92" width="100" height="8" fill="#c98f5a"/>
+  ${[50,72,94].map(x=>`<circle cx="${x}" cy="86" r="8" fill="#c0392b"/><path d="M${x} 78 v-4" stroke="#5a3a22" stroke-width="2"/><path d="M${x-6} 82 q6 -4 12 0" stroke="#fff" stroke-width="2" fill="none"/>`).join("")}
+  <path class="dk-steam" d="M110 76 q-4 -8 0 -14 M118 74 q-4 -8 0 -14" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>
+  <rect x="52" y="104" width="56" height="16" rx="3" fill="#fff6e0"/><text x="80" y="116" font-size="9" font-family="sans-serif" font-weight="700" fill="#a8622e" text-anchor="middle">Bratäpfel</text>`}</g>`,
+    rentierschlitten: () => `<g transform="translate(-55.5 -97.5) scale(0.75)">${`
+  <path d="M60 122 h80 q12 0 12 -12" stroke="#d9a62b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M68 122 v-12 M134 122 v-12" stroke="#d9a62b" stroke-width="4"/>
+  <path d="M62 110 h80 q8 -26 -4 -40 h-20 q-4 18 -24 18 h-24 q-12 0 -8 22z" fill="#c0392b"/>
+  <path d="M66 104 h72" stroke="#ffd84d" stroke-width="3"/>
+  <rect x="96" y="56" width="26" height="20" rx="4" fill="#5fa84a"/><rect x="106" y="56" width="6" height="20" fill="#ffd84d"/>
+  <path d="M60 92 L30 92" stroke="#7a5537" stroke-width="2.5"/>
+  <ellipse cx="30" cy="96" rx="18" ry="11" fill="#a8743a"/>
+  <path d="M18 104 v24 M26 104 v24 M36 104 v24 M42 104 v24" stroke="#a8743a" stroke-width="5" stroke-linecap="round"/>
+  <path d="M16 94 l-6 -20" stroke="#a8743a" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="6" cy="70" rx="9" ry="7" fill="#a8743a"/><circle cx="-2" cy="71" r="3.5" fill="#e5383b"/><circle cx="7" cy="67" r="1.6" fill="#222"/>
+  <path d="M8 63 l-2 -14 m1 6 l-6 -3 M12 63 l6 -12 m-3 5 l7 0" stroke="#7a5537" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <circle cx="18" cy="88" r="3" fill="#ffd84d"/><circle cx="26" cy="90" r="3" fill="#ffd84d"/>`}</g>`,
+    pavillon: () => `<g transform="translate(-53.28 -96.48) scale(0.72)">${`
+  <ellipse cx="80" cy="126" rx="62" ry="8" fill="#d9d2c6"/>
+  <rect x="22" y="116" width="116" height="10" fill="#ece6dc"/>
+  ${[30,58,102,130].map(x=>`<rect x="${x-3}" y="58" width="6" height="58" fill="#fff"/>`).join("")}
+  <path d="M24 104 h112" stroke="#fff" stroke-width="3"/>
+  <path d="M30 104 v-10 M44 104 v-10 M58 104 v-10 M102 104 v-10 M116 104 v-10 M130 104 v-10" stroke="#fff" stroke-width="2"/>
+  <path d="M14 62 L80 22 L146 62z" fill="#2f8a52"/><path d="M14 62 q11 8 22 0 q11 8 22 0 q11 8 22 0 q11 8 22 0 q11 8 22 0 q11 8 22 0" fill="#2f8a52"/>
+  <path d="M80 22 v-10" stroke="#d9a62b" stroke-width="3"/><circle cx="80" cy="10" r="4" fill="#ffd84d"/>
+  <text x="70" y="92" font-size="16" fill="#e5383b">♪</text><text x="88" y="84" font-size="13" fill="#2f5fbf">♫</text>`}</g>`,
+    baumhaus: () => `<g transform="translate(-66.6 -117.0) scale(0.9)">${`
+  <rect x="72" y="60" width="16" height="70" fill="#7a5537"/>
+  <circle cx="80" cy="34" r="30" fill="#2f8a52"/><circle cx="54" cy="44" r="20" fill="#3c9a5f"/><circle cx="106" cy="44" r="20" fill="#3c9a5f"/>
+  <path d="M36 52 h88" stroke="#9c6b45" stroke-width="6"/>
+  <rect x="48" y="22" width="64" height="30" fill="#c98f5a"/><path d="M44 24 L80 4 L116 24z" fill="#e5383b"/>
+  <rect x="58" y="30" width="14" height="14" fill="#ffe28a" stroke="#7a5537" stroke-width="2"/><rect x="88" y="30" width="16" height="22" fill="#7a5537"/>
+  <path d="M42 56 v74 M54 56 v74" stroke="#d9b07a" stroke-width="2.5"/><path d="M42 68 h12 M42 82 h12 M42 96 h12 M42 110 h12 M42 124 h12" stroke="#d9b07a" stroke-width="2.5"/>`}</g>`,
+    ballon: () => `<g transform="translate(-55.5 -87.0) scale(0.75)">${`<g class="dk-bob">
+  <path d="M80 6 C40 6 34 50 62 76 L70 88 H90 L98 76 C126 50 120 6 80 6z" fill="#e5383b"/>
+  <path d="M80 6 C66 20 64 56 72 88 H88 C96 56 94 20 80 6z" fill="#ffd84d"/>
+  <path d="M46 40 q34 10 68 0" stroke="#fff" stroke-width="4" fill="none"/>
+  <path d="M70 88 l2 14 M90 88 l-2 14" stroke="#7a5537" stroke-width="1.5"/>
+  <rect x="68" y="100" width="24" height="16" rx="3" fill="#9c6b45"/><path d="M68 106 h24" stroke="#7a5537" stroke-width="2"/></g>
+  `}</g>`,
+    riesenrad: () => `<g transform="translate(-66.6 -117.9) scale(0.9)">${`
+  <path d="M80 70 L52 130 M80 70 L108 130" stroke="#7a8ea6" stroke-width="5"/>
+  <g class="dk-wheel"><circle cx="80" cy="70" r="52" stroke="#9fb0c2" stroke-width="4" fill="none"/>
+  ${[0,45,90,135,180,225,270,315].map(a=>{const x=80+52*Math.cos(a*Math.PI/180),y=70+52*Math.sin(a*Math.PI/180);return `<path d="M80 70 L${x} ${y}" stroke="#c9d6e3" stroke-width="2"/>`}).join("")}
+  ${[0,45,90,135,180,225,270,315].map((a,i)=>{const x=80+52*Math.cos(a*Math.PI/180),y=70+52*Math.sin(a*Math.PI/180);const c=["#e5383b","#ffd84d","#58b6ff","#5fa84a"][i%4];return `<rect x="${x-8}" y="${y-6}" width="16" height="12" rx="4" fill="${c}"/><circle cx="${x}" cy="${y}" r="3" fill="#ffe28a"/>`}).join("")}</g>
+  <circle cx="80" cy="70" r="7" fill="#e5383b"/><rect x="40" y="126" width="80" height="5" rx="2" fill="#7a8ea6"/>`}</g>`,
+    bimmelbahn: () => `<g transform="translate(-50.32 -90.44) scale(0.68)">${`
+  <path d="M0 130 h160" stroke="#9c6b45" stroke-width="3"/>${Array.from({length:9},(_,i)=>`<rect x="${4+i*18}" y="128" width="10" height="5" fill="#7a5537"/>`).join("")}
+  <rect x="96" y="84" width="52" height="34" rx="4" fill="#e5383b"/><rect x="118" y="66" width="30" height="22" rx="3" fill="#c0392b"/><rect x="124" y="70" width="16" height="12" fill="#ffe28a"/>
+  <rect x="100" y="70" width="10" height="16" fill="#333"/><path d="M98 70 h14" stroke="#333" stroke-width="4"/>
+  <g class="dk-steam"><circle cx="104" cy="58" r="6" fill="#fff" opacity=".85"/><circle cx="96" cy="46" r="8" fill="#fff" opacity=".7"/></g>
+  <path d="M148 112 l8 6 h-8z" fill="#ffd84d"/>
+  <circle cx="108" cy="120" r="8" fill="#333"/><circle cx="136" cy="120" r="8" fill="#333"/><circle cx="108" cy="120" r="3" fill="#ffd84d"/><circle cx="136" cy="120" r="3" fill="#ffd84d"/>
+  <rect x="44" y="92" width="46" height="26" rx="4" fill="#58b6ff"/><rect x="0" y="92" width="40" height="26" rx="4" fill="#5fa84a"/>
+  ${[56,78,12,30].map(x=>`<circle cx="${x}" cy="120" r="6" fill="#333"/>`).join("")}
+  <path d="M40 106 h4 M90 106 h6" stroke="#333" stroke-width="3"/>
+  <circle cx="60" cy="88" r="7" fill="#b07a52"/><circle cx="76" cy="88" r="7" fill="#fff" stroke="#ddd"/><circle cx="20" cy="88" r="7" fill="#ff9f1c"/>`}</g>`,
+  });
   /* ---------- Breites Gehege (2000 × 600) mit fünf Bereichen und festen Bauplätzen ---------- */
   const W = 2000;
   const ZONES = [["Ruheecke", 0, 400], ["Marktplatz", 400, 800], ["Weihnachtsplatz", 800, 1200], ["Wasserwelt", 1200, 1600], ["Winterwald", 1600, 2000]];
@@ -231,6 +392,7 @@ const Zoo = (() => {
     teich: [1400, 500], eisbahn: [1400, 500], bruecke: [1400, 470], onsen: [1280, 362], vogelbad: [1560, 382], wasserschale: [1450, 352], ball: [1255, 585],
     rodel: [1720, 290], kletter: [1640, 420], vogelhaus: [1830, 300], meisen: [1962, 352], schaukel: [1903, 310], iglu: [1720, 600], schneemann: [1955, 600], teleskop: [1790, 425], windrad: [1872, 478],
   };
+  Object.assign(SLOT, { schlitten: [1715, 336], schneeballen: [1165, 528], weihnachtsstern: [605, 598], mistel: [1362, 236], wegweiser: [958, 342], zuckerstangen: [1080, 432], holzrentier: [1545, 482], geschenke: [1115, 306], nussknacker: [455, 302], lebkuchenhaus: [335, 400], schwibbogen: [782, 598], futterkrippe: [200, 500], schneeburg: [1330, 598], bratapfel: [660, 492], rentierschlitten: [1700, 252], pavillon: [1480, 598], baumhaus: [1460, 262], ballon: [660, 138], riesenrad: [1130, 264], bimmelbahn: [1850, 598] });
   // Teile, die an einem anderen hängen, wandern mit
   const FOLLOW = { teddy: "hoehle", kerzen: "weg" };
   const homeAnchor = (k) => { const [x, y, w, h] = info(k)[4]; return [x + w / 2, y + h]; };
@@ -256,9 +418,9 @@ const Zoo = (() => {
     if (other) st.slot[other] = mine;
     save(); refresh(); return true;
   }
-  const BACK = ["sternschnuppe", "rodel", "wimpel", "baeume", "zaun", "lichter", "eiszapfen", "kranz", "vogel", "schaukel", "vogelhaus", "kletter", "meisen", "tanne", "bank", "buehne", "stand", "huette", "teleskop"];
-  const MID = ["briefkasten", "hoehle", "teddy", "kissen", "karussell", "futter", "spielplatz", "onsen", "wasserschale", "windrad", "teich", "eisbahn", "bruecke", "ball", "pilze", "statue", "strohballen", "zwerg", "vogelbad", "laternen"];
-  const FRONT = ["feuer", "kerzen", "kakao", "iglu", "blumen", "holz", "giesskanne", "schild", "fotowand", "schneemann"];
+  const BACK = ["baumhaus", "riesenrad", "ballon", "sternschnuppe", "rodel", "rentierschlitten", "wimpel", "baeume", "zaun", "lichter", "mistel", "eiszapfen", "kranz", "vogel", "schaukel", "vogelhaus", "kletter", "meisen", "tanne", "bank", "buehne", "stand", "huette", "teleskop"];
+  const MID = ["briefkasten", "hoehle", "teddy", "kissen", "karussell", "futter", "spielplatz", "onsen", "wasserschale", "windrad", "teich", "eisbahn", "bruecke", "ball", "pilze", "statue", "strohballen", "zwerg", "vogelbad", "laternen", "futterkrippe", "lebkuchenhaus", "nussknacker", "bratapfel", "geschenke", "wegweiser", "schlitten", "zuckerstangen", "holzrentier", "schneeballen"];
+  const FRONT = ["feuer", "kerzen", "kakao", "iglu", "blumen", "holz", "giesskanne", "schild", "fotowand", "schneemann", "weihnachtsstern", "schwibbogen", "schneeburg", "pavillon", "bimmelbahn"];
 
   const LIVE = ["ball", "vogel"]; // werden als bewegliche Figuren ins Gehege gesetzt (animals.js)
 
@@ -279,6 +441,7 @@ const Zoo = (() => {
   // Lichtschein bei Nacht
   const GLOW = {
     laternen: LANTERNS.map(([x, y]) => [x, y - 110, 28]), feuer: [[565, 495, 60]], kerzen: [[448, 462, 18], [574, 442, 18], [440, 524, 18], [584, 508, 18]],
+    schwibbogen: [[-20, -50, 16], [0, -55, 16], [20, -50, 16]], bratapfel: [[0, -45, 30]], pavillon: [[0, -50, 26]],
     lichter: [], tanne: [[500, 82, 26], [486, 150, 9], [530, 196, 9], [450, 250, 9], [552, 246, 9]], stand: [[782, 250, 30]],
   };
   // Ab Kapitel 19 (erster Schnee): Schnee auf Zaun, Dächern, Bäumen und am Boden
@@ -500,7 +663,7 @@ const Zoo = (() => {
   }
 
   function openShop(highlight) {
-    const wantTab = highlight === "@futter" ? "futter" : null;
+    const wantTab = highlight === "@futter" ? "futter" : highlight === "@deko" ? "deko" : null;
     if (wantTab) highlight = null;
     const ov = H.el("div", { class: "gehege-overlay shop-overlay", role: "dialog", "aria-label": "Shop" });
     const close = () => { if (typeof Animals !== "undefined") Animals.clearIn(ov); ov.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", esc); };
@@ -522,6 +685,7 @@ const Zoo = (() => {
     const vis = visibleItems();
     const TABS = [
       ["neu", "Neu freigeschaltet", vis.filter(([k]) => available(k) && !owns(k)), "Gerade gibt es kein neues Teil aus der Geschichte. Mit dem nächsten Türchen kommt wieder etwas dazu!"],
+      ...(st.dekoPkg ? [["deko", "Neue Deko", DEKO.filter(([k]) => !owns(k)), "Die ganze neue Deko steht schon im Gehege – wunderschön!"]] : []),
       ["klein", "Kleinigkeiten", SMALL.filter(([k]) => !owns(k)), "Alle Kleinigkeiten stehen schon im Gehege."],
       ["extras", "Extras", EXTRAS.filter(([k]) => !owns(k)), "Alle Extras stehen schon im Gehege."],
       ["futter", "Futter", Object.keys(FOOD), ""],
@@ -564,7 +728,7 @@ const Zoo = (() => {
     ov.append(H.el("div", { class: "g-head" }, H.el("div", {}, H.el("h2", { text: "Gehege-Shop" })), coinsEl,
       H.el("button", { class: "modal-close", "aria-label": "Schließen", text: "✖", onclick: close })), H.el("div", { class: "shop-tabwrap" }, tabBar), area);
     document.body.append(ov); document.body.style.overflow = "hidden";
-    const start = highlight ? (SMALL.some((i) => i[0] === highlight) ? "klein" : EXTRAS.some((i) => i[0] === highlight) ? "extras" : owns(highlight) ? "gehege" : "neu") : TABS[0][2].length ? "neu" : "klein";
+    const start = highlight ? (DEKO.some((i) => i[0] === highlight) && !owns(highlight) ? "deko" : SMALL.some((i) => i[0] === highlight) ? "klein" : EXTRAS.some((i) => i[0] === highlight) ? "extras" : owns(highlight) ? "gehege" : "neu") : TABS[0][2].length ? "neu" : "klein";
     show(wantTab || start);
   }
 
@@ -727,11 +891,39 @@ const Zoo = (() => {
   }
   const ALBUM_PKG = { bye: "Neue Album-Seiten!", hint: "Neue Album-Seiten! Tippe zum Auspacken.", open: openAlbumPkg };
 
+  // Päckchen „Neue Deko“: 20 neue Teile für den Shop
+  function openDekoPkg(parcel) {
+    parcel.classList.add("opening");
+    parcel.querySelector(".gift-hint")?.remove();
+    H.sfx.tone(300, 0.15, "square", 0.06); setTimeout(() => H.sfx.win(), 650);
+    const r = parcel.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    setTimeout(() => { H.burst(cx, cy, ["🎁", "✨", "🎄", "⭐", "🍬"], 30, 220); H.confetti(["🎁", "✨", "🎄", "⭐"], 60); }, 600);
+    st.dekoPkg = true; save();
+    setTimeout(() => {
+      parcel.remove();
+      const ov = H.el("div", { class: "finale-overlay gift-letter album-pkg deko-pkg" });
+      const show = ["lebkuchenhaus", "schwibbogen", "nussknacker", "riesenrad", "bimmelbahn", "ballon", "geschenke", "schneeburg"];
+      const pages = H.el("div", { class: "pkg-pages" }, ...show.map((k, i) => H.el("div", { class: "pkg-page", style: `--i:${i}` }, H.el("div", { class: "pkg-ani", html: preview(k, true) }), H.el("b", { text: info(k)[1] }))));
+      const close = () => ov.remove();
+      ov.append(H.el("div", { class: "finale-card gift-card" },
+        H.el("h2", { text: "Ein Päckchen voller Deko! 🎁" }),
+        pages,
+        H.el("div", { class: "msg gift-msg", text: "Liebe Ute,\n\ndie Tierpost war schon wieder da – diesmal mit einem Päckchen voller Deko! Zwanzig neue Sachen für dein Gehege: vom Lebkuchenhaus über den Schwibbogen bis zum Mini-Riesenrad und einer echten Bimmelbahn.\n\nDu findest alles im Shop unter „Neue Deko“. Die kleinen Sachen kosten nur ein paar Taler, für die großen musst du ein bisschen sparen. Die Tiere freuen sich über jedes einzelne Teil!" }),
+        H.el("p", { class: "sig", text: "Kalle, Bello und die Tierpost" }),
+        H.el("div", { class: "row", style: "margin-top:14px" },
+          H.el("button", { class: "btn", text: "Zum Shop", onclick: () => { close(); openShop("@deko"); } }),
+          H.el("button", { class: "btn btn-soft", text: "Später", onclick: close }))));
+      document.body.append(ov);
+    }, 1300);
+  }
+  const DEKO_PKG = { bye: "Neue Deko!", hint: "Ein Päckchen voller Deko! Tippe zum Auspacken.", open: openDekoPkg };
+
   function init() {
     H = App.h;
     load();
     if (!st.gift6 && App.isUnlocked(6)) setTimeout(nikolausGift, 3500);
     if (!st.albumPkg && typeof Animals !== "undefined" && Animals.PACK_DAY && App.isUnlocked(Animals.PACK_DAY)) setTimeout(() => nikolausGift(ALBUM_PKG), 6000);
+    if (!st.dekoPkg && App.isUnlocked(DEKO_DAY)) setTimeout(() => nikolausGift(DEKO_PKG), st.albumPkg ? 6000 : 9000);
     document.getElementById("coin-icon").innerHTML = coinSvg;
     document.getElementById("shop-btn").addEventListener("click", (e) => { e.stopPropagation(); H.sfx.boop(600); openShop(); });
     refresh();
@@ -758,5 +950,5 @@ const Zoo = (() => {
   function setPos(key, dx, dy) { st.pos[key] = [Math.round(Math.max(-450, Math.min(450, dx))), Math.round(Math.max(-300, Math.min(250, dy)))]; save(); refresh(); }
   const posOf = (key) => off(key);
   const ownedList = () => st.owned.slice();
-  return { buyFood, FOOD_PACKS, LANTERNS, startGift, W, ZONES, off, snap, toggle, isOn: on, raus: () => (st.raus = st.raus || {}), saveRaus: save, SMALL, EXTRAS, NOMOVE, setPos, posOf, ownedList, foodStock: () => ({ ...st.food }), setFood: (sp, n) => { st.food[sp] = Math.max(0, n); save(); }, STORY, ITEMS, FOOD, foodIcon, foodCount, useFood, fedAt: (id) => st.fed[id] || 0, gameResult, high: (g) => st.high[g] || 0, init, scene, preview, refresh, earn, addCoins, openShop, letter, info, anchorOf, coins: () => st.coins, owns };
+  return { buyFood, FOOD_PACKS, LANTERNS, startGift, W, ZONES, off, snap, toggle, isOn: on, raus: () => (st.raus = st.raus || {}), saveRaus: save, SMALL, EXTRAS, DEKO, NOMOVE, setPos, posOf, ownedList, foodStock: () => ({ ...st.food }), setFood: (sp, n) => { st.food[sp] = Math.max(0, n); save(); }, STORY, ITEMS, FOOD, foodIcon, foodCount, useFood, fedAt: (id) => st.fed[id] || 0, gameResult, high: (g) => st.high[g] || 0, init, scene, preview, refresh, earn, addCoins, openShop, letter, info, anchorOf, coins: () => st.coins, owns };
 })();
