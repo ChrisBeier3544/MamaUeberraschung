@@ -1113,6 +1113,12 @@ const Animals = (() => {
     briefkasten: ["Wunschzettel ist eingeworfen!", null], strohballen: ["Hopp – hier oben!", "spielen", "hop"], holz: ["Holz fürs Feuer!", null, "wood"],
     teddy: ["Mein Kuschelfreund!", null, "hug"], vogelbad: ["*schlürf*", "trinken"], schaukel: ["Höher!", "spielen", "hop"],
     zwerg: ["Herr Zwerg, haben Sie gerade gezwinkert?", null], statue: ["Verehrter Kalle …", null, "bow"],
+    schlitten: ["Wer zieht mich den Hügel rauf?", "spielen", "hop"], schneeballen: ["Achtung, Schneeball!", "spielen", "hop"], weihnachtsstern: ["So schön rot!", "staunen"],
+    wegweiser: ["Nur 3.000 km bis zum Nordpol …", "staunen"], zuckerstangen: ["Nur mal kurz dran lecken …", "essen"], holzrentier: ["Hallo, Kollege! … Kollege?", null],
+    geschenke: ["Ist da eins für mich drin?", "staunen", "hop"], nussknacker: ["Knackst du mir eine Nuss?", null, "bow"], lebkuchenhaus: ["Nur ein ganz kleines Stück vom Dach …", "essen"],
+    schwibbogen: ["Wie gemütlich die Kerzen leuchten.", "waermen"], futterkrippe: ["*mampf* – frisches Heu!", "essen"], schneeburg: ["Ich bin der König der Schneeburg!", "spielen", "hop"],
+    bratapfel: ["Mit Vanillesoße, bitte!", "essen"], rentierschlitten: ["Einmal zum Nordpol, bitte!", "staunen"], pavillon: ["♪ Tralala ♪", null, "sing"],
+    baumhaus: ["Ich seh das ganze Gehege!", "spielen", "climb"], riesenrad: ["Noch eine Runde!", "spielen"], bimmelbahn: ["Tschu-tschu!", "spielen", "hop"],
   };
   const LIVE = ["ball", "vogel"];
   let props = {};
@@ -1315,6 +1321,26 @@ const Animals = (() => {
     schaukel: (g) => fxClass(g, "fx-swing", 2600),
     zwerg: (g) => { bubbleAt(g, H.pick(ZWERG), 3200); H.sfx.boop(260); },
     statue: (g) => { fxClass(g, "fx-shine", 1600); H.burstAt(g, ["✨", "⭐"], 12, 60); tune([1047, 1319, 1568], 0.1); },
+    schlitten: (g) => { fxClass(g, "fx-shake", 600); H.burstAt(g, ["❄"], 6, 40); },
+    schneeballen: (g) => { H.burstAt(g, ["❄", "⚪"], 8, 60); H.sfx.pop(); },
+    weihnachtsstern: (g) => { fxClass(g, "fx-bloom", 1200); H.burstAt(g, ["✨"], 5, 30); },
+    mistel: (g) => { fxClass(g, "fx-swing", 2600); H.burstAt(g, ["💋", "💕"], 4, 40); },
+    wegweiser: (g) => { bubbleAt(g, H.pick(["Nordpol: 3.000 km", "Gehege: genau hier!", "Weihnachtsmann: bitte links abbiegen"]), 2800); H.sfx.boop(420); },
+    zuckerstangen: (g) => { H.burstAt(g, ["🍬"], 6, 40); H.sfx.pop(); },
+    holzrentier: (g) => { fxClass(g, "fx-wobble", 900); tune([1319, 1568], 0.12); },
+    geschenke: (g) => { fxClass(g, "fx-squish", 700); H.burstAt(g, ["🎁", "✨"], 6, 50); },
+    nussknacker: (g) => { fxClass(g, "fx-shake", 600); H.burstAt(g, ["🌰"], 5, 40); H.sfx.tone(180, 0.08, "square", 0.08); },
+    lebkuchenhaus: (g) => { H.burstAt(g, ["🍪", "✨"], 6, 50); H.sfx.pop(); },
+    schwibbogen: (g) => { H.toast(Zoo.toggle("schwibbogen") ? "Der Schwibbogen leuchtet" : "Der Schwibbogen ist aus"); H.sfx.tone(1568, 0.3, "sine", 0.1); },
+    futterkrippe: (g) => H.burstAt(g, ["🌾"], 8, 50),
+    schneeburg: (g) => { H.burstAt(g, ["❄", "🏰"], 8, 60); tune([784, 988, 1175], 0.12); },
+    bratapfel: (g) => { H.burstAt(g, ["🍎", "💨"], 6, 50); H.sfx.pop(); },
+    rentierschlitten: (g) => { fxClass(g, "fx-shake", 600); tune([1568, 1760, 1568, 1760, 1568], 0.09); H.burstAt(g, ["🔔", "✨"], 6, 50); },
+    pavillon: (g) => { tune([523, 659, 784, 1047, 784, 659], 0.16); H.burstAt(g, ["🎵", "🎶"], 8, 60); },
+    baumhaus: (g) => { fxClass(g, "fx-wobble", 900); H.burstAt(g, ["🍃", "✨"], 6, 50); },
+    ballon: (g) => { fxClass(g, "fx-float", 3000); H.burstAt(g, ["🎈", "✨"], 5, 50); },
+    riesenrad: (g) => { fxClass(g, "fx-fast", 2200); tune([784, 659, 784, 880], 0.17); },
+    bimmelbahn: (g) => { fxClass(g, "fx-drive", 3000); tune([660, 880, 660], 0.18); H.burstAt(g, ["💨"], 5, 40); },
   };
   function onSceneTap(e) {
     const field = e.currentTarget;
