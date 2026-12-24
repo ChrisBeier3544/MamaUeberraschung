@@ -280,6 +280,10 @@ const Extras = (() => {
     claim.disabled = !done || t.claimed;
     claim.onclick = (e) => { e.stopPropagation(); if (t.claimed) return; t.claimed = true; st.tasks = (st.tasks || 0) + 1; save(); const r = claim.getBoundingClientRect(); Zoo.addCoins(task.reward, { x: r.left + r.width / 2, y: r.top }); H.sfx.win(); renderToday(); checkBadges(); };
     setTimeout(markUnclaimed, 0);
+    // Ab Heiligabend (Türchen 24 gelöst): Gesang unterm Baum und Weihnachtsbrief jederzeit nochmal – nur auf Knopfdruck
+    if (App.isSolved(24)) box.append(H.el("div", { class: "today-card xmas-again" }, H.el("div", { class: "tc-head" }, H.el("span", { class: "tc-pic", html: Zoo.preview("tanne", true) }), H.el("div", {}, H.el("small", { text: "Bescherung" }), H.el("b", { text: "Unterm Weihnachtsbaum" }))),
+      H.el("p", { text: "Die Tiere singen noch einmal für dich – und danach liegt der Weihnachtsbrief unter dem Baum." }),
+      H.el("button", { class: "btn btn-green", text: "🎄 Gesang & Brief nochmal ansehen", onclick: (e) => { e.stopPropagation(); playXmasAgain(); } })));
     box.append(
       H.el("div", { class: "today-card" }, H.el("div", { class: "tc-head" }, H.el("span", { class: "tc-pic", html: Animals.svg({ sp, col: 0, acc: "" }, { fit: true }) }), H.el("div", {}, H.el("small", { text: "Tier des Tages" }), H.el("b", { text: spec.name }))), H.el("p", { text: fact })),
       H.el("div", { class: "today-card" }, H.el("div", { class: "tc-head" }, H.el("span", { class: "tc-pic", html: Animals.svg({ sp: "capy", col: 0, acc: "brille" }, { fit: true }) }), H.el("div", {}, H.el("small", { text: "Kalles Tagebuch" }), H.el("b", { text: entry.date }))), H.el("p", { class: "tc-diary", text: entry.text }), H.el("button", { class: "btn btn-soft", text: "Ganzes Tagebuch", onclick: (e) => { e.stopPropagation(); openDiary(); } })),
@@ -504,6 +508,7 @@ const Extras = (() => {
     }, 8200);
   }
 
+  const playXmasAgain = () => { if (H.busy()) return; christmasShow(() => Zoo.letter(CONFIG.christmasTitle, CONFIG.christmasMessage)); };
   /* ================= Heiligabend-Show ================= */
   function christmasShow(after) {
     const ov = H.el("div", { class: "xmas-show" });
@@ -553,6 +558,7 @@ const Extras = (() => {
   function review() {
     const { area } = overlay("Dein Dezember", "Ein Rückblick auf 31 Kapitel im Tiergehege", "review-overlay");
     area.append(H.el("div", { class: "rv-actions" }, st.xmasPhoto ? H.el("button", { class: "btn", text: "Das Weihnachtsfoto ansehen", onclick: showXmasPhoto }) : null,
+      App.isSolved(24) ? H.el("button", { class: "btn btn-soft", text: "Gesang unterm Baum ansehen", onclick: () => { document.querySelector(".review-overlay")?.remove(); document.body.style.overflow = ""; playXmasAgain(); } }) : null,
       App.isSolved(24) ? H.el("button", { class: "btn btn-soft", text: "Weihnachtsbrief lesen", onclick: () => Zoo.letter(CONFIG.christmasTitle, CONFIG.christmasMessage) }) : null,
       Zoo.owns("feuerwerk") ? H.el("button", { class: "btn btn-soft", text: "Neujahrsbrief lesen", onclick: () => Zoo.letter(CONFIG.newYearTitle, CONFIG.newYearMessage, true) }) : null,
       App.isSolved(31) ? H.el("button", { class: "btn btn-soft", text: "Abspann ansehen", onclick: credits }) : null));
