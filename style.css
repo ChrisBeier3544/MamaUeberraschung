@@ -2397,3 +2397,7 @@ body.is-busy .to-top { opacity: 0; pointer-events: none; }
 @keyframes fxDrive { 0%,100% { transform: translateX(0) } 40% { transform: translateX(-60px) } 60% { transform: translateX(-60px) } }
 @keyframes fxFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-30px) } }
 @media (prefers-reduced-motion: reduce) { .zoo-scene .dk-wheel, .zoo-scene .dk-bob, .zoo-scene .dk-flame, .zoo-scene .dk-steam { animation: none; } }
+/* Bescherung nochmal ansehen (ab 24.12.) */
+.today-card.xmas-again { background: linear-gradient(160deg, #fff6e0, #ffe9ec); border: 2px solid #f3c9cf; }
+.today-card.xmas-again p { margin: 6px 0 10px; font-size: 14px; color: #5b4a4a; }
+.today-card.xmas-again .btn { width: 100%; }
