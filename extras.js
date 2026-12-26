@@ -218,6 +218,88 @@ const Extras = (() => {
     return pick;
   };
 
+  /* ================= Weihnachts-Glücksrad (ab 26.12.) ================= */
+  // Gewinnchancen in Prozent (zusammen 100). Das Rad zeigt acht gleich große Felder,
+  // gezogen wird aber nach diesen Chancen – das Rad dreht sich dann auf das gezogene Feld.
+  const WHEEL = [[30, 35], [40, 22], [50, 15], [60, 10], [80, 7], [100, 4], [120, 2], [0, 5]];
+  const WHEEL_RING = [30, 80, 40, 120, 50, 0, 60, 100]; // Reihenfolge der Felder auf dem Rad
+  const WHEEL_COL = ["#e5383b", "#2f8a52", "#d9a62b", "#2f5fbf", "#e85d75", "#8a8f99", "#4fae7f", "#c0392b"];
+  const wheelOn = () => { const d = new Date(), y = CONFIG.year; return d.getFullYear() > y || (d.getFullYear() === y && d.getMonth() === 11 && d.getDate() >= 26); };
+  const wheelDay = () => { const t = today(); t.w = t.w || { spins: 0, bonus: false }; return t.w; };
+  const ticketsLeft = () => { const w = wheelDay(); return Math.max(0, 1 + (w.bonus ? 1 : 0) - w.spins); };
+  const rand01 = () => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); } };
+  const drawPrize = () => { let x = rand01() * 100; for (const [v, pct] of WHEEL) { if ((x -= pct) < 0) return v; } return WHEEL[0][0]; };
+  // Zusatzaufgabe für ein zweites Ticket: eine andere Aufgabe als die des Tages, fest für den Tag
+  const ticketTask = () => {
+    const t = today(), fixed = t.wtask && TASKS.find((x) => x.id === t.wtask);
+    if (fixed) return fixed;
+    const main = taskOfDay(), allFound = typeof Animals !== "undefined" && Animals.foundCount() >= Animals.TOTAL();
+    const pool = TASKS.filter((x) => x.type !== main.type && x.type !== "door" && x.type !== "album" && !(x.type === "found" && allFound));
+    const pick = pool[seedOf(dkey() + "rad") % pool.length];
+    t.wtask = pick.id; save();
+    return pick;
+  };
+  function wheelSvg() {
+    const n = WHEEL_RING.length, R = 100, seg = 360 / n;
+    let g = "";
+    WHEEL_RING.forEach((v, i) => {
+      const a0 = (i * seg - 90 - seg / 2) * Math.PI / 180, a1 = ((i + 1) * seg - 90 - seg / 2) * Math.PI / 180;
+      g += `<path d="M0 0 L${(R * Math.cos(a0)).toFixed(2)} ${(R * Math.sin(a0)).toFixed(2)} A${R} ${R} 0 0 1 ${(R * Math.cos(a1)).toFixed(2)} ${(R * Math.sin(a1)).toFixed(2)}Z" fill="${WHEEL_COL[i]}" stroke="#fff" stroke-width="2"/>`;
+      g += `<g transform="rotate(${i * seg})"><text y="-62" text-anchor="middle" font-size="${v ? 17 : 13}" font-weight="800" fill="#fff" font-family="sans-serif">${v ? v : "Niete"}</text>${v ? `<text y="-46" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" opacity=".9" font-family="sans-serif">Taler</text>` : ""}</g>`;
+    });
+    const bulbs = Array.from({ length: 16 }, (_, i) => { const a = (i * 22.5) * Math.PI / 180; return `<circle class="wl-bulb" style="--i:${i}" cx="${(108 * Math.cos(a)).toFixed(1)}" cy="${(108 * Math.sin(a)).toFixed(1)}" r="4" fill="#ffe28a"/>`; }).join("");
+    return `<svg class="wheel-svg" viewBox="-118 -122 236 240"><circle r="114" fill="#7a1f2b"/>${bulbs}<g class="wheel-rot">${g}<circle r="16" fill="#fff6e0" stroke="#d9a62b" stroke-width="4"/><text y="6" text-anchor="middle" font-size="16">⭐</text></g><path d="M0 -96 l-12 -24 h24z" fill="#ffd84d" stroke="#7a1f2b" stroke-width="3"/></svg>`;
+  }
+  let wheelUpd = null; // aktualisiert das offene Glücksrad, wenn eine Aufgabe weiterkommt
+  function openWheel() {
+    if (!wheelOn()) return;
+    const { area } = overlay("Weihnachts-Glücksrad", "Jeden Tag ein Ticket – mit der Zusatzaufgabe ein zweites", "wheel-overlay");
+    const box = H.el("div", { class: "wheel-box", html: wheelSvg() });
+    const rot = box.querySelector(".wheel-rot");
+    let angle = 0, spinning = false;
+    const info = H.el("p", { class: "wheel-info" });
+    const result = H.el("div", { class: "wheel-result" });
+    const spinBtn = H.el("button", { class: "btn btn-green wheel-spin" });
+    const taskBox = H.el("div", { class: "wheel-task" });
+    const odds = H.el("details", { class: "wheel-odds" }, H.el("summary", { text: "Gewinnchancen ansehen" }),
+      H.el("ul", {}, ...WHEEL.slice().sort((a, b) => b[1] - a[1]).map(([v, p]) => H.el("li", {}, H.el("span", { text: v ? `${v} Taler` : "Niete" }), H.el("b", { text: `${p} %` })))));
+    const upd = () => {
+      const left = ticketsLeft(), w = wheelDay(), tk = ticketTask(), t = today(), have = Math.min(tk.goal, t.c[tk.type] || 0), done = have >= tk.goal;
+      info.textContent = left ? `Du hast heute noch ${left} ${left === 1 ? "Ticket" : "Tickets"}.` : "Für heute sind alle Tickets verbraucht – morgen gibt es ein neues!";
+      spinBtn.textContent = left ? "🎟️ Drehen" : "Morgen wieder drehen";
+      spinBtn.disabled = spinning || !left;
+      taskBox.innerHTML = "";
+      const claim = H.el("button", { class: "btn" + (done && !w.bonus ? " btn-green" : " btn-soft"), text: w.bonus ? "Ticket abgeholt ✓" : done ? "Ticket abholen" : `${have} / ${tk.goal}` });
+      claim.disabled = w.bonus || !done;
+      claim.onclick = () => { if (w.bonus) return; w.bonus = true; save(); H.sfx.win(); H.burstAt(claim, ["🎟️", "✨"], 10, 60); upd(); renderToday(); };
+      taskBox.append(H.el("small", { text: "Zusatzaufgabe für ein Extra-Ticket (1 pro Tag)" }), H.el("b", { text: tk.text }), claim);
+    };
+    spinBtn.onclick = () => {
+      if (spinning || !ticketsLeft()) return;
+      const w = wheelDay(); w.spins++; st.stats.wheel = (st.stats.wheel || 0) + 1;
+      const prize = drawPrize(); w.last = prize; save();
+      spinning = true; result.textContent = ""; result.className = "wheel-result"; upd();
+      const idx = WHEEL_RING.indexOf(prize), seg = 360 / WHEEL_RING.length, jitter = (rand01() - 0.5) * seg * 0.7;
+      const target = 360 * 6 + (360 - idx * seg) + jitter;
+      angle = angle - (angle % 360) + target;
+      rot.style.transition = "none"; void rot.getBoundingClientRect();
+      rot.style.transition = "transform 5.2s cubic-bezier(.12,.6,.12,1)";
+      rot.style.transform = `rotate(${angle}deg)`;
+      for (let i = 0; i < 26; i++) setTimeout(() => H.sfx.tick(), Math.pow(i / 26, 2.2) * 5000);
+      setTimeout(() => {
+        spinning = false;
+        if (prize) {
+          result.textContent = `🎉 ${prize} Taler gewonnen!`; result.classList.add("win");
+          const r = box.getBoundingClientRect(); Zoo.addCoins(prize, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+          H.sfx.win(); if (prize >= 80) H.confetti(["⭐", "✨", "🎄", "🎁"], prize >= 120 ? 90 : 50); else H.burstAt(box, ["✨", "⭐"], 14, 90);
+        } else { result.textContent = "Oh, eine Niete! Kalle drückt dir für morgen die Daumen."; result.classList.add("lose"); H.sfx.tone(300, 0.3, "triangle", 0.08, 180); }
+        upd(); renderToday();
+      }, 5400);
+    };
+    area.append(H.el("div", { class: "wheel-wrap" }, box, result, info, spinBtn, taskBox, odds));
+    upd(); wheelUpd = () => { if (box.isConnected) upd(); else wheelUpd = null; };
+  }
+
   /* ================= Zähler & Tagebuch ================= */
   function track(type, n = 1, detail, o = {}) {
     if (!H) return;
@@ -226,7 +308,7 @@ const Extras = (() => {
     const lg = (st.log[dkey()] = st.log[dkey()] || { bought: [], fed: 0, found: 0, games: 0, door: 0 });
     if (type === "bought" && detail) lg.bought.push(detail);
     if (["fed", "found", "games", "door"].includes(type)) lg[type] += n;
-    save(); renderToday(); checkBadges();
+    save(); renderToday(); checkBadges(); if (wheelUpd) wheelUpd();
     if (type === "door" && App.isSolved(23) && !st.xmasPhoto && !document.querySelector(".xp-wrap")) whenFree(xmasPhoto, 2500);
   }
   const OPEN = {
@@ -280,6 +362,9 @@ const Extras = (() => {
     claim.disabled = !done || t.claimed;
     claim.onclick = (e) => { e.stopPropagation(); if (t.claimed) return; t.claimed = true; st.tasks = (st.tasks || 0) + 1; save(); const r = claim.getBoundingClientRect(); Zoo.addCoins(task.reward, { x: r.left + r.width / 2, y: r.top }); H.sfx.win(); renderToday(); checkBadges(); };
     setTimeout(markUnclaimed, 0);
+    if (wheelOn()) { const left = ticketsLeft(); box.append(H.el("div", { class: "today-card wheel-card" }, H.el("div", { class: "tc-head" }, H.el("span", { class: "tc-pic wheel-pic", text: "🎡" }), H.el("div", {}, H.el("small", { text: "Weihnachts-Glücksrad" }), H.el("b", { text: left ? `${left} ${left === 1 ? "Ticket" : "Tickets"} für heute` : "Heute schon gedreht" }))),
+      H.el("p", { text: left ? "Dreh am Rad und gewinne bis zu 120 Taler!" : wheelDay().bonus ? "Morgen gibt es ein neues Ticket." : "Mit der Zusatzaufgabe holst du dir noch ein Extra-Ticket." }),
+      H.el("button", { class: "btn" + (left ? " btn-green" : " btn-soft"), text: "🎡 Zum Glücksrad", onclick: (e) => { e.stopPropagation(); openWheel(); } }))); }
     // Ab Heiligabend (Türchen 24 gelöst): Gesang unterm Baum und Weihnachtsbrief jederzeit nochmal – nur auf Knopfdruck
     if (App.isSolved(24)) box.append(H.el("div", { class: "today-card xmas-again" }, H.el("div", { class: "tc-head" }, H.el("span", { class: "tc-pic", html: Zoo.preview("tanne", true) }), H.el("div", {}, H.el("small", { text: "Bescherung" }), H.el("b", { text: "Unterm Weihnachtsbaum" }))),
       H.el("p", { text: "Die Tiere singen noch einmal für dich – und danach liegt der Weihnachtsbrief unter dem Baum." }),
@@ -742,5 +827,5 @@ const Extras = (() => {
     let wasNight = isNight();
     setInterval(() => { if (isNight() !== wasNight) { wasNight = isNight(); Zoo.refresh(); Animals.refreshPens(); renderToday(); } }, 60000);
   }
-  return { xmasPhoto, showXmasPhoto, hasXmasPhoto: () => !!st.xmasPhoto, credits, renderChecks, unclaimed, markUnclaimed, init, isNight, weather, decoratePen, track, checkBadges, renderToday, openBadges, badgeGrid, christmasShow, review, santa, BADGES };
+  return { xmasPhoto, showXmasPhoto, hasXmasPhoto: () => !!st.xmasPhoto, credits, renderChecks, unclaimed, markUnclaimed, init, isNight, weather, decoratePen, track, checkBadges, renderToday, openBadges, badgeGrid, christmasShow, review, santa, BADGES, openWheel };
 })();

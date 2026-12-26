@@ -2401,3 +2401,28 @@ body.is-busy .to-top { opacity: 0; pointer-events: none; }
 .today-card.xmas-again { background: linear-gradient(160deg, #fff6e0, #ffe9ec); border: 2px solid #f3c9cf; }
 .today-card.xmas-again p { margin: 6px 0 10px; font-size: 14px; color: #5b4a4a; }
 .today-card.xmas-again .btn { width: 100%; }
+/* Weihnachts-Glücksrad (ab 26.12.) */
+.today-card.wheel-card { background: linear-gradient(160deg, #fff3d6, #ffe3e6); border: 2px solid #f0c48a; }
+.today-card.wheel-card p { margin: 6px 0 10px; font-size: 14px; color: #5b4a4a; }
+.today-card.wheel-card .btn { width: 100%; }
+.wheel-pic { display: grid; place-items: center; font-size: 30px; }
+.wheel-wrap { max-width: 420px; margin: 0 auto; text-align: center; padding-bottom: 20px; }
+.wheel-box { width: min(86vw, 340px); margin: 6px auto 4px; }
+.wheel-svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 14px rgba(0,0,0,.18)); }
+.wheel-rot { transform-box: fill-box; transform-origin: center; }
+.wl-bulb { animation: wlBlink 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * .075s); }
+@keyframes wlBlink { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+.wheel-result { min-height: 30px; font-size: 20px; font-weight: 800; color: #1f3d33; margin: 4px 0; }
+.wheel-result.win { color: #2f8a52; animation: wlPop .5s cubic-bezier(.3,1.6,.5,1); }
+.wheel-result.lose { color: #8a5a5a; font-size: 16px; }
+@keyframes wlPop { from { transform: scale(.6) } to { transform: scale(1) } }
+.wheel-info { margin: 2px 0 10px; color: #4b5a54; }
+.wheel-spin { font-size: 18px; padding: 12px 28px; }
+.wheel-task { margin: 18px auto 0; background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 6px rgba(0,0,0,.06); display: grid; gap: 6px; text-align: left; }
+.wheel-task small { color: #a8740c; font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: .04em; }
+.wheel-task .btn { justify-self: start; }
+.wheel-odds { margin: 14px auto 0; text-align: left; background: #fffaf0; border-radius: 12px; padding: 8px 14px; }
+.wheel-odds summary { cursor: pointer; font-weight: 700; color: #1f3d33; }
+.wheel-odds ul { list-style: none; margin: 8px 0 2px; padding: 0; display: grid; gap: 3px; }
+.wheel-odds li { display: flex; justify-content: space-between; border-bottom: 1px dashed #eadfca; padding: 2px 0; }
+@media (prefers-reduced-motion: reduce) { .wl-bulb { animation: none; } }
