@@ -2460,3 +2460,24 @@ body.is-busy .to-top { opacity: 0; pointer-events: none; }
 .so-tip { margin: 0; font-weight: 700; color: #2f5fbf; min-height: 1em; }
 .so-tipbtn { justify-self: center; font-size: 14px; }
 .so-final .so-trophy { font-size: 72px; animation: wlPop .6s cubic-bezier(.3,1.6,.5,1); }
+.so-clues { text-align: left; background: #fffaf0; border-radius: 14px; padding: 10px 14px 10px 32px; margin: 0 0 12px; display: grid; gap: 4px; font-size: 15px; color: #1f3d33; }
+.so-houses { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.so-house { display: grid; gap: 4px; justify-items: center; }
+.so-roof { width: 100%; height: 26px; background: #c0392b; color: #fff; font-weight: 800; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 100%, 0 100%); padding-top: 8px; }
+.so-door { width: 100%; aspect-ratio: 1; background: #f3e3c8; border-radius: 0 0 8px 8px; padding: 4px; }
+.so-door svg { width: 100%; height: 100%; }
+.so-sel { width: 100%; font-size: 13px; padding: 6px 2px; border-radius: 8px; border: 1px solid #d8cbb0; background: #fff; }
+.so-fb { min-height: 1.2em; font-weight: 700; color: #a8442a; margin: 8px 0; }
+.so-eq { display: flex; justify-content: space-between; align-items: center; font-size: 24px; padding: 4px 6px; border-bottom: 1px dashed #eadfca; }
+.so-eq b { font-size: 24px; color: #1f3d33; }
+.so-river { display: grid; grid-template-columns: 1fr 44px 1fr; gap: 6px; align-items: stretch; margin-bottom: 6px; }
+.so-bank { background: #e9f5e2; border-radius: 14px; padding: 8px 6px; display: grid; gap: 6px; align-content: start; min-height: 230px; }
+.so-bank.here { outline: 3px solid #e8b04a; }
+.so-bank small { font-weight: 700; color: #2f6a45; }
+.so-water { background: linear-gradient(#8fd0f0, #58b6ff); border-radius: 12px; display: grid; place-items: center; }
+.so-boat { font-size: 26px; }
+.so-it { display: grid; grid-template-columns: 38px 1fr; align-items: center; gap: 6px; background: #fff; border: 2px solid transparent; border-radius: 12px; padding: 4px 6px; font-weight: 700; color: #1f3d33; text-align: left; }
+.so-it svg { width: 38px; height: 38px; }
+.so-it.sel { border-color: #2f8a52; background: #e6f5e2; }
+.so-it.kalle { background: #fff6e0; }
+.so-it:disabled { opacity: .75; }

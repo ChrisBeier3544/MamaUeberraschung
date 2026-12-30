@@ -304,20 +304,13 @@ const Extras = (() => {
   const SONDER_FROM = 30, SONDER_STAGE = 200;
   const sonderOn = () => { const d = new Date(), y = CONFIG.year; return d.getFullYear() > y || (d.getFullYear() === y && d.getMonth() === 11 && d.getDate() >= SONDER_FROM); };
   const sonder = () => (st.sonder = st.sonder || { stage: 0 });
-  const QUIZ = [
-    ["Wie heißt das Kapibara, das dir die ganze Geschichte erzählt?", ["Kalle", "Karl", "Kuno"]],
-    ["Was hat sich Kalle in Kapitel 14 ganz höflich gewünscht?", ["Eine heiße Badewanne", "Ein Karussell", "Einen Schlitten"]],
-    ["Wer hat im Dezember die Keksvorräte geplündert?", ["Rocky, der Waschbär", "Mimi, die Katze", "Der Pinguin"]],
-    ["Wie heißt die Partnerin des Munkelvogels?", ["Lotte", "Lotta", "Luna"]],
-    ["Was haben die Pinguine am ersten Weihnachtstag aus dem zugefrorenen Teich gemacht?", ["Eine Eisbahn", "Eine Rutsche", "Ein Iglu"]],
-    ["Was steht auf dem Schild am Eingang des Geheges?", ["Utes Tiergehege", "Kalles Paradies", "Zoo am Stadtrand"]],
-    ["Wer bringt die Pakete mit dem Tierpost-Wagen?", ["Bello", "Frieda", "Rocky"]],
-    ["Wer hat die verschlüsselte Nachricht für das Vogelhäuschen geschickt?", ["Eine Fledermaus", "Eine Eule", "Ein Rotkehlchen"]],
-  ];
-  const WORDS = [["FEUERWERK", "Bunt am Himmel um Mitternacht"], ["WUNDERKERZE", "Sprüht kleine Funken in der Hand"], ["MITTERNACHT", "Dann beginnt das neue Jahr"], ["SILVESTER", "Der letzte Tag im Jahr"]];
+  // Prüfung 1: Wer wohnt wo? (eindeutige Lösung: Frieda, Mimi, Kalle, Bello, Rocky)
+  const HOUSE_ANIMALS = [["Kalle", "capy", 0, "orange"], ["Mimi", "katze", 1, "schleife"], ["Rocky", "waschbaer", 0, ""], ["Bello", "hund", 0, "schal"], ["Frieda", "schaf", 0, "blume"]];
+  const HOUSE_SOLUTION = ["Frieda", "Mimi", "Kalle", "Bello", "Rocky"];
+  const HOUSE_CLUES = ["Mimi wohnt direkt links neben Kalle.", "Zwischen Frieda und Kalle wohnt genau ein Tier.", "Rocky wohnt nicht neben Mimi.", "Bello wohnt nicht ganz außen.", "Rocky wohnt direkt neben Bello.", "Frieda wohnt weiter links als Rocky."];
   function openSonder() {
     if (!sonderOn()) return;
-    const { area, close } = overlay("Sonderausgabe: Kalles Jahres-Champion", "Drei knifflige Prüfungen – für jede gibt es 200 Taler", "sonder-overlay");
+    const { area, close } = overlay("Sonderausgabe: Kalles Jahres-Champion", "Drei Tüftel-Prüfungen – für jede gibt es 200 Taler", "sonder-overlay");
     const prize = (stage, el) => {
       const sd = sonder(); if (sd.stage > stage) return; sd.stage = stage + 1; if (sd.stage >= 3) sd.done = true; save();
       const r = el.getBoundingClientRect(); Zoo.addCoins(SONDER_STAGE, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); H.sfx.win();
@@ -329,77 +322,79 @@ const Extras = (() => {
       area.innerHTML = ""; const sd = sonder();
       if (sd.done) {
         area.append(H.el("div", { class: "so-wrap so-final" }, H.el("div", { class: "so-trophy", text: "🏆" }), H.el("h3", { text: "Jahres-Champion 2026!" }),
-          H.el("p", { text: "Liebe Ute, du hast alle drei Prüfungen gemeistert – das Gedächtnis-Memory, das große Jahresquiz und die Silvester-Buchstaben. Dafür gibt es 600 Taler und unseren allergrößten Applaus! Die Tiere haben extra eine Urkunde gemalt. Sie hängt jetzt (in Gedanken) über der Futterstation." }),
+          H.el("p", { text: "Liebe Ute, du hast alle drei Tüftel-Prüfungen gemeistert – die Häuschen-Frage, Kalles Futter-Rechnung und die knifflige Fahrt über den Teich. Dafür gibt es 600 Taler und unseren allergrößten Applaus! Die Tiere haben extra eine Urkunde gemalt. Sie hängt jetzt (in Gedanken) über der Futterstation." }),
           H.el("p", { class: "sig", text: "Kalle und alle Tiere" }), H.el("button", { class: "btn", text: "Zurück zum Kalender", onclick: close })));
         return;
       }
-      [memoryStage, quizStage, wordStage][sd.stage]();
+      [houseStage, mathStage, riverStage][sd.stage]();
     }
-    // Stufe 1: Memory mit 10 Paaren in höchstens 30 Zügen
-    function memoryStage() {
-      const MAX = 30;
-      const wrap = H.el("div", { class: "so-wrap" }, head(0, "Prüfung 1: Das große Gedächtnis-Memory", `Finde alle 10 Tierpaare – in höchstens ${MAX} Zügen. Schaffst du es nicht, mischt Kalle neu.`));
-      const sps = H.shuffle(Object.keys(Animals.SPECIES).filter((k) => !["capy"].includes(k))).slice(0, 10);
-      let cards = H.shuffle([...sps, ...sps]), open = [], moves = 0, found = 0, lock = false;
+    // Stufe 1: Wer wohnt wo? Fünf Häuschen, sechs Hinweise
+    function houseStage() {
+      const wrap = H.el("div", { class: "so-wrap" }, head(0, "Prüfung 1: Wer wohnt wo?", "Fünf Tiere ziehen in fünf Häuschen nebeneinander. Lies die Hinweise und tüftle aus, wer wo wohnt."));
+      const clues = H.el("ol", { class: "so-clues" }, ...HOUSE_CLUES.map((c) => H.el("li", { text: c })));
+      const pick = Array(5).fill("");
+      const row = H.el("div", { class: "so-houses" });
+      const fb = H.el("p", { class: "so-fb" });
+      const draw = () => {
+        row.innerHTML = "";
+        pick.forEach((name, i) => {
+          const a = HOUSE_ANIMALS.find((x) => x[0] === name);
+          const sel = H.el("select", { class: "so-sel", "aria-label": `Häuschen ${i + 1}` }, H.el("option", { value: "", text: "– wer? –" }), ...HOUSE_ANIMALS.map(([n]) => { const o = H.el("option", { value: n, text: n }); if (n === name) o.selected = true; return o; }));
+          sel.onchange = () => { const v = sel.value, k = pick.indexOf(v); if (v && k >= 0 && k !== i) pick[k] = ""; pick[i] = v; fb.textContent = ""; draw(); };
+          row.append(H.el("div", { class: "so-house" }, H.el("div", { class: "so-roof", text: String(i + 1) }), H.el("div", { class: "so-door", html: a ? Animals.svg({ sp: a[1], col: a[2], acc: a[3] }, { fit: true }) : "" }), sel));
+        });
+      };
+      const check = H.el("button", { class: "btn btn-green", text: "Prüfen ✔️", onclick: () => {
+        if (pick.some((x) => !x)) { fb.textContent = "Erst alle fünf Häuschen belegen!"; H.sfx.bad(); return; }
+        const ok = pick.filter((x, i) => x === HOUSE_SOLUTION[i]).length;
+        if (ok === 5) { check.disabled = true; fb.textContent = ""; prize(0, row); wrap.append(H.el("p", { class: "so-ok", text: "Alle wohnen richtig! +200 Taler" }), next("Weiter zu Prüfung 2")); }
+        else { H.sfx.bad(); fb.textContent = `${ok} von 5 Häuschen stimmen schon. Weitertüfteln!`; }
+      } });
+      draw(); wrap.append(clues, row, fb, check); area.innerHTML = ""; area.append(wrap);
+    }
+    // Stufe 2: Futter-Rechenrätsel – mit Punkt-vor-Strich-Falle
+    function mathStage() {
+      const wrap = H.el("div", { class: "so-wrap" }, head(1, "Prüfung 2: Kalles Futter-Rechnung", "Jedes Futter steht für eine Zahl. Finde heraus, welche – und rechne dann die letzte Zeile aus."));
+      const L = (a, b) => H.el("div", { class: "so-eq" }, H.el("span", { text: a }), H.el("b", { text: b }));
+      const box = H.el("div", { class: "so-quiz" }, L("🍊 + 🍊 + 🍊 =", "12"), L("🍊 + 🥕 + 🥕 =", "10"), L("🥕 + 🍪 + 🍪 =", "13"), L("🍊 + 🥕 × 🍪 =", "?"));
+      let tries = 0;
+      const tip = H.el("p", { class: "so-tip" });
+      H.textAnswer(box, { answers: ["19"], type: "number", placeholder: "Ergebnis …", wrong: ["Nicht ganz – rechne noch einmal nach!", "Fast! Schau dir die letzte Zeile genau an.", "Hmm, das stimmt noch nicht."], onRight: () => { prize(1, box); wrap.append(H.el("p", { class: "so-ok", text: "Richtig: 4 + 3 × 5 = 19. +200 Taler" }), next("Weiter zu Prüfung 3")); } });
+      box.querySelector(".row .btn")?.addEventListener("click", () => { if (box.querySelector(".text-in").disabled) return; tries++; if (tries === 2) tip.textContent = "Tipp: Punkt vor Strich!"; if (tries === 4) tip.textContent = "Tipp: 🍊 = 4, 🥕 = 3 – und 🍪?"; });
+      box.append(tip); wrap.append(box); area.innerHTML = ""; area.append(wrap);
+    }
+    // Stufe 3: Über den Teich – Kalle, Bello, Mimi und der Thunfisch
+    function riverStage() {
+      const ITEMS = [["bello", "Bello", "hund", "schal"], ["mimi", "Mimi", "katze", "schleife"], ["fisch", "Thunfisch", null]];
+      const side = { bello: 0, mimi: 0, fisch: 0, kalle: 0 }; let sel = null, trips = 0;
+      const wrap = H.el("div", { class: "so-wrap" }, head(2, "Prüfung 3: Über den Teich", "Kalle will Bello, Mimi und den Thunfisch ans andere Ufer bringen. Ins Boot passt außer Kalle nur einer. Bleiben Bello und Mimi allein, jagt Bello die Katze. Bleiben Mimi und der Fisch allein, nascht Mimi den Fisch."));
+      const scene = H.el("div", { class: "so-river" }); const fb = H.el("p", { class: "so-fb" });
+      const pic = (it) => it[2] ? Animals.svg({ sp: it[2], col: it[0] === "mimi" ? 1 : 0, acc: it[3] }, { fit: true }) : `<svg viewBox="0 0 40 40"><path d="M5 20 q15 -12 28 0 q-13 12 -28 0z" fill="#7d93b2"/><path d="M32 20 l7 -6 v12z" fill="#7d93b2"/><circle cx="11" cy="18" r="1.8" fill="#1a1a1a"/></svg>`;
+      const draw = () => {
+        scene.innerHTML = "";
+        [0, 1].forEach((bank) => {
+          const col = H.el("div", { class: "so-bank" + (side.kalle === bank ? " here" : "") }, H.el("small", { text: bank ? "Anderes Ufer" : "Startufer" }));
+          if (side.kalle === bank) col.append(H.el("div", { class: "so-it kalle", html: Animals.svg({ sp: "capy", col: 0, acc: "orange" }, { fit: true }) }, H.el("span", { text: "Kalle" })));
+          ITEMS.filter(([k]) => side[k] === bank).forEach((it) => { const b = H.el("button", { class: "so-it" + (sel === it[0] ? " sel" : ""), html: pic(it) }, H.el("span", { text: it[1] }));
+            b.disabled = side.kalle !== bank; b.onclick = () => { sel = sel === it[0] ? null : it[0]; H.sfx.tick(); draw(); }; col.append(b); });
+          scene.append(col);
+          if (!bank) scene.append(H.el("div", { class: "so-water", html: `<span class="so-boat">⛵</span>` }));
+        });
+        go.textContent = sel ? `⛵ Mit ${ITEMS.find((x) => x[0] === sel)[1]} übersetzen` : "⛵ Allein übersetzen";
+        cnt.textContent = `Fahrten: ${trips}`;
+      };
+      const reset = () => { Object.keys(side).forEach((k) => (side[k] = 0)); sel = null; trips = 0; draw(); };
       const cnt = H.el("p", { class: "so-count" });
-      const grid = H.el("div", { class: "so-mem" });
-      const upd = () => (cnt.textContent = `Züge: ${moves} / ${MAX} · Paare: ${found} / 10`);
-      cards.forEach((sp) => {
-        const c = H.el("button", { class: "so-card", "aria-label": "Karte" }, H.el("span", { class: "so-back", text: "?" }), H.el("span", { class: "so-face", html: Animals.svg({ sp, col: 0, acc: "" }, { fit: true }) }));
-        c.onclick = () => {
-          if (lock || c.classList.contains("open")) return;
-          c.classList.add("open"); open.push([c, sp]); H.sfx.tick();
-          if (open.length < 2) return;
-          moves++; const [[a, x], [b, y]] = open; open = [];
-          if (x === y) { found++; a.classList.add("got"); b.classList.add("got"); H.sfx.pop(); upd();
-            if (found === 10) setTimeout(() => { prize(0, grid); wrap.append(H.el("p", { class: "so-ok", text: `Geschafft in ${moves} Zügen! +200 Taler` }), next("Weiter zu Prüfung 2")); }, 500);
-            return; }
-          lock = true; upd();
-          setTimeout(() => { a.classList.remove("open"); b.classList.remove("open"); lock = false;
-            if (moves >= MAX && found < 10) { H.sfx.bad(); H.toast("Die Züge sind aufgebraucht – Kalle mischt neu. Du schaffst das!", 3500); setTimeout(memoryStage, 900); } }, 900);
-        };
-        grid.append(c);
-      });
-      upd(); wrap.append(cnt, grid); area.innerHTML = ""; area.append(wrap);
-    }
-    // Stufe 2: Jahresquiz, 8 Fragen, höchstens ein Fehler
-    function quizStage() {
-      const qs = H.shuffle(QUIZ.slice()); let i = 0, wrong = 0;
-      const wrap = H.el("div", { class: "so-wrap" }, head(1, "Prüfung 2: Das große Jahresquiz", "Acht Fragen zu deinem Dezember im Gehege. Höchstens eine darf daneben gehen – sonst geht es von vorn los."));
-      const box = H.el("div", { class: "so-quiz" }); wrap.append(box); area.innerHTML = ""; area.append(wrap);
-      const ask = () => {
-        box.innerHTML = "";
-        if (i >= qs.length) {
-          if (wrong <= 1) { prize(1, box); box.append(H.el("p", { class: "so-ok", text: `${qs.length - wrong} von ${qs.length} richtig! +200 Taler` }), next("Weiter zu Prüfung 3")); }
-          else box.append(H.el("p", { class: "so-bad", text: `${qs.length - wrong} von ${qs.length} richtig – knapp daneben! Versuch es noch einmal.` }), H.el("button", { class: "btn btn-green", text: "Quiz neu starten", onclick: quizStage }));
-          return;
-        }
-        const [q, ans] = qs[i];
-        box.append(H.el("small", { text: `Frage ${i + 1} von ${qs.length} · Fehler: ${wrong}` }), H.el("b", { class: "so-q", text: q }),
-          H.el("div", { class: "so-opts" }, ...H.shuffle(ans.slice()).map((a) => { const b = H.el("button", { class: "btn btn-soft so-opt", text: a });
-            b.onclick = () => { box.querySelectorAll(".so-opt").forEach((x) => (x.disabled = true)); const ok = a === ans[0];
-              if (ok) { b.classList.add("right"); H.sfx.pop(); } else { b.classList.add("wrong"); wrong++; H.sfx.bad(); [...box.querySelectorAll(".so-opt")].find((x) => x.textContent === ans[0])?.classList.add("right"); }
-              i++; setTimeout(ask, ok ? 900 : 1700); };
-            return b; })));
-      };
-      ask();
-    }
-    // Stufe 3: Silvester-Buchstabensalat, 4 Wörter
-    function wordStage() {
-      let w = 0;
-      const wrap = H.el("div", { class: "so-wrap" }, head(2, "Prüfung 3: Silvester-Buchstabensalat", "Die Buchstaben sind durcheinandergeraten. Welches Silvester-Wort steckt dahinter?"));
-      const box = H.el("div", { class: "so-word" }); wrap.append(box); area.innerHTML = ""; area.append(wrap);
-      const ask = () => {
-        box.innerHTML = "";
-        if (w >= WORDS.length) { prize(2, box); box.append(H.el("p", { class: "so-ok", text: "Alle Wörter gelöst! +200 Taler" }), next("Zur Siegerehrung 🏆")); return; }
-        const [word, hint] = WORDS[w]; let mix; do { mix = H.shuffle(word.split("")).join(""); } while (mix === word);
-        let tips = 0;
-        const tipLine = H.el("p", { class: "so-tip" });
-        box.append(H.el("small", { text: `Wort ${w + 1} von ${WORDS.length}` }), H.el("div", { class: "so-tiles" }, ...mix.split("").map((ch) => H.el("span", { class: "so-tile", text: ch }))), H.el("p", { class: "so-hint", text: `Hinweis: ${hint}` }), tipLine);
-        H.textAnswer(box, { answers: [word], placeholder: "Dein Wort …", onRight: () => { H.sfx.win(); w++; setTimeout(ask, 900); } });
-        box.append(H.el("button", { class: "btn btn-soft so-tipbtn", text: "Tipp: Anfangsbuchstaben zeigen", onclick: (e) => { tips = Math.min(word.length - 2, tips + 1); tipLine.textContent = `Es beginnt mit: ${word.slice(0, tips + 1)} …`; if (tips >= 3) e.currentTarget.disabled = true; } }));
-      };
-      ask();
+      const go = H.el("button", { class: "btn btn-green", onclick: () => {
+        const to = 1 - side.kalle; if (sel) side[sel] = to; side.kalle = to; sel = null; trips++; H.sfx.pop(); fb.textContent = "";
+        const left = 1 - to, alone = (k) => side[k] === left;
+        if (alone("bello") && alone("mimi")) { H.sfx.bad(); draw(); fb.textContent = "Oh nein – Bello jagt Mimi über das Ufer! Noch einmal von vorn."; go.disabled = true; setTimeout(() => { go.disabled = false; reset(); fb.textContent = "Neuer Versuch!"; }, 2200); return; }
+        if (alone("mimi") && alone("fisch")) { H.sfx.bad(); draw(); fb.textContent = "Zu spät – Mimi hat den Thunfisch genascht! Noch einmal von vorn."; go.disabled = true; setTimeout(() => { go.disabled = false; reset(); fb.textContent = "Neuer Versuch!"; }, 2200); return; }
+        draw();
+        if (ITEMS.every(([k]) => side[k] === 1)) { go.disabled = true; prize(2, scene); wrap.append(H.el("p", { class: "so-ok", text: `Alle sicher drüben – in ${trips} Fahrten! +200 Taler` }), next("Zur Siegerehrung 🏆")); }
+      } });
+      wrap.append(scene, cnt, go, fb, H.el("button", { class: "btn btn-soft so-tipbtn", text: "Von vorn beginnen", onclick: reset }));
+      area.innerHTML = ""; area.append(wrap); draw();
     }
     render();
   }
