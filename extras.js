@@ -300,6 +300,110 @@ const Extras = (() => {
     upd(); wheelUpd = () => { if (box.isConnected) upd(); else wheelUpd = null; };
   }
 
+  /* ================= Sonderausgabe „Kalles Jahres-Champion“ (ab 30.12.): 3 Stufen à 200 Taler ================= */
+  const SONDER_FROM = 30, SONDER_STAGE = 200;
+  const sonderOn = () => { const d = new Date(), y = CONFIG.year; return d.getFullYear() > y || (d.getFullYear() === y && d.getMonth() === 11 && d.getDate() >= SONDER_FROM); };
+  const sonder = () => (st.sonder = st.sonder || { stage: 0 });
+  const QUIZ = [
+    ["Wie heißt das Kapibara, das dir die ganze Geschichte erzählt?", ["Kalle", "Karl", "Kuno"]],
+    ["Was hat sich Kalle in Kapitel 14 ganz höflich gewünscht?", ["Eine heiße Badewanne", "Ein Karussell", "Einen Schlitten"]],
+    ["Wer hat im Dezember die Keksvorräte geplündert?", ["Rocky, der Waschbär", "Mimi, die Katze", "Der Pinguin"]],
+    ["Wie heißt die Partnerin des Munkelvogels?", ["Lotte", "Lotta", "Luna"]],
+    ["Was haben die Pinguine am ersten Weihnachtstag aus dem zugefrorenen Teich gemacht?", ["Eine Eisbahn", "Eine Rutsche", "Ein Iglu"]],
+    ["Was steht auf dem Schild am Eingang des Geheges?", ["Utes Tiergehege", "Kalles Paradies", "Zoo am Stadtrand"]],
+    ["Wer bringt die Pakete mit dem Tierpost-Wagen?", ["Bello", "Frieda", "Rocky"]],
+    ["Wer hat die verschlüsselte Nachricht für das Vogelhäuschen geschickt?", ["Eine Fledermaus", "Eine Eule", "Ein Rotkehlchen"]],
+  ];
+  const WORDS = [["FEUERWERK", "Bunt am Himmel um Mitternacht"], ["WUNDERKERZE", "Sprüht kleine Funken in der Hand"], ["MITTERNACHT", "Dann beginnt das neue Jahr"], ["SILVESTER", "Der letzte Tag im Jahr"]];
+  function openSonder() {
+    if (!sonderOn()) return;
+    const { area, close } = overlay("Sonderausgabe: Kalles Jahres-Champion", "Drei knifflige Prüfungen – für jede gibt es 200 Taler", "sonder-overlay");
+    const prize = (stage, el) => {
+      const sd = sonder(); if (sd.stage > stage) return; sd.stage = stage + 1; if (sd.stage >= 3) sd.done = true; save();
+      const r = el.getBoundingClientRect(); Zoo.addCoins(SONDER_STAGE, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); H.sfx.win();
+      H.confetti(sd.done ? ["🏆", "⭐", "🎆", "✨"] : ["⭐", "✨"], sd.done ? 110 : 50); renderToday();
+    };
+    const head = (n, title, text) => H.el("div", { class: "so-head" }, H.el("div", { class: "so-steps" }, ...[0, 1, 2].map((i) => H.el("span", { class: "so-step" + (i < sonder().stage ? " done" : i === n ? " now" : ""), text: i < sonder().stage ? "✓" : String(i + 1) }))), H.el("h3", { text: title }), H.el("p", { text }));
+    const next = (txt) => H.el("button", { class: "btn btn-green", text: txt, onclick: () => render() });
+    function render() {
+      area.innerHTML = ""; const sd = sonder();
+      if (sd.done) {
+        area.append(H.el("div", { class: "so-wrap so-final" }, H.el("div", { class: "so-trophy", text: "🏆" }), H.el("h3", { text: "Jahres-Champion 2026!" }),
+          H.el("p", { text: "Liebe Ute, du hast alle drei Prüfungen gemeistert – das Gedächtnis-Memory, das große Jahresquiz und die Silvester-Buchstaben. Dafür gibt es 600 Taler und unseren allergrößten Applaus! Die Tiere haben extra eine Urkunde gemalt. Sie hängt jetzt (in Gedanken) über der Futterstation." }),
+          H.el("p", { class: "sig", text: "Kalle und alle Tiere" }), H.el("button", { class: "btn", text: "Zurück zum Kalender", onclick: close })));
+        return;
+      }
+      [memoryStage, quizStage, wordStage][sd.stage]();
+    }
+    // Stufe 1: Memory mit 10 Paaren in höchstens 30 Zügen
+    function memoryStage() {
+      const MAX = 30;
+      const wrap = H.el("div", { class: "so-wrap" }, head(0, "Prüfung 1: Das große Gedächtnis-Memory", `Finde alle 10 Tierpaare – in höchstens ${MAX} Zügen. Schaffst du es nicht, mischt Kalle neu.`));
+      const sps = H.shuffle(Object.keys(Animals.SPECIES).filter((k) => !["capy"].includes(k))).slice(0, 10);
+      let cards = H.shuffle([...sps, ...sps]), open = [], moves = 0, found = 0, lock = false;
+      const cnt = H.el("p", { class: "so-count" });
+      const grid = H.el("div", { class: "so-mem" });
+      const upd = () => (cnt.textContent = `Züge: ${moves} / ${MAX} · Paare: ${found} / 10`);
+      cards.forEach((sp) => {
+        const c = H.el("button", { class: "so-card", "aria-label": "Karte" }, H.el("span", { class: "so-back", text: "?" }), H.el("span", { class: "so-face", html: Animals.svg({ sp, col: 0, acc: "" }, { fit: true }) }));
+        c.onclick = () => {
+          if (lock || c.classList.contains("open")) return;
+          c.classList.add("open"); open.push([c, sp]); H.sfx.tick();
+          if (open.length < 2) return;
+          moves++; const [[a, x], [b, y]] = open; open = [];
+          if (x === y) { found++; a.classList.add("got"); b.classList.add("got"); H.sfx.pop(); upd();
+            if (found === 10) setTimeout(() => { prize(0, grid); wrap.append(H.el("p", { class: "so-ok", text: `Geschafft in ${moves} Zügen! +200 Taler` }), next("Weiter zu Prüfung 2")); }, 500);
+            return; }
+          lock = true; upd();
+          setTimeout(() => { a.classList.remove("open"); b.classList.remove("open"); lock = false;
+            if (moves >= MAX && found < 10) { H.sfx.bad(); H.toast("Die Züge sind aufgebraucht – Kalle mischt neu. Du schaffst das!", 3500); setTimeout(memoryStage, 900); } }, 900);
+        };
+        grid.append(c);
+      });
+      upd(); wrap.append(cnt, grid); area.innerHTML = ""; area.append(wrap);
+    }
+    // Stufe 2: Jahresquiz, 8 Fragen, höchstens ein Fehler
+    function quizStage() {
+      const qs = H.shuffle(QUIZ.slice()); let i = 0, wrong = 0;
+      const wrap = H.el("div", { class: "so-wrap" }, head(1, "Prüfung 2: Das große Jahresquiz", "Acht Fragen zu deinem Dezember im Gehege. Höchstens eine darf daneben gehen – sonst geht es von vorn los."));
+      const box = H.el("div", { class: "so-quiz" }); wrap.append(box); area.innerHTML = ""; area.append(wrap);
+      const ask = () => {
+        box.innerHTML = "";
+        if (i >= qs.length) {
+          if (wrong <= 1) { prize(1, box); box.append(H.el("p", { class: "so-ok", text: `${qs.length - wrong} von ${qs.length} richtig! +200 Taler` }), next("Weiter zu Prüfung 3")); }
+          else box.append(H.el("p", { class: "so-bad", text: `${qs.length - wrong} von ${qs.length} richtig – knapp daneben! Versuch es noch einmal.` }), H.el("button", { class: "btn btn-green", text: "Quiz neu starten", onclick: quizStage }));
+          return;
+        }
+        const [q, ans] = qs[i];
+        box.append(H.el("small", { text: `Frage ${i + 1} von ${qs.length} · Fehler: ${wrong}` }), H.el("b", { class: "so-q", text: q }),
+          H.el("div", { class: "so-opts" }, ...H.shuffle(ans.slice()).map((a) => { const b = H.el("button", { class: "btn btn-soft so-opt", text: a });
+            b.onclick = () => { box.querySelectorAll(".so-opt").forEach((x) => (x.disabled = true)); const ok = a === ans[0];
+              if (ok) { b.classList.add("right"); H.sfx.pop(); } else { b.classList.add("wrong"); wrong++; H.sfx.bad(); [...box.querySelectorAll(".so-opt")].find((x) => x.textContent === ans[0])?.classList.add("right"); }
+              i++; setTimeout(ask, ok ? 900 : 1700); };
+            return b; })));
+      };
+      ask();
+    }
+    // Stufe 3: Silvester-Buchstabensalat, 4 Wörter
+    function wordStage() {
+      let w = 0;
+      const wrap = H.el("div", { class: "so-wrap" }, head(2, "Prüfung 3: Silvester-Buchstabensalat", "Die Buchstaben sind durcheinandergeraten. Welches Silvester-Wort steckt dahinter?"));
+      const box = H.el("div", { class: "so-word" }); wrap.append(box); area.innerHTML = ""; area.append(wrap);
+      const ask = () => {
+        box.innerHTML = "";
+        if (w >= WORDS.length) { prize(2, box); box.append(H.el("p", { class: "so-ok", text: "Alle Wörter gelöst! +200 Taler" }), next("Zur Siegerehrung 🏆")); return; }
+        const [word, hint] = WORDS[w]; let mix; do { mix = H.shuffle(word.split("")).join(""); } while (mix === word);
+        let tips = 0;
+        const tipLine = H.el("p", { class: "so-tip" });
+        box.append(H.el("small", { text: `Wort ${w + 1} von ${WORDS.length}` }), H.el("div", { class: "so-tiles" }, ...mix.split("").map((ch) => H.el("span", { class: "so-tile", text: ch }))), H.el("p", { class: "so-hint", text: `Hinweis: ${hint}` }), tipLine);
+        H.textAnswer(box, { answers: [word], placeholder: "Dein Wort …", onRight: () => { H.sfx.win(); w++; setTimeout(ask, 900); } });
+        box.append(H.el("button", { class: "btn btn-soft so-tipbtn", text: "Tipp: Anfangsbuchstaben zeigen", onclick: (e) => { tips = Math.min(word.length - 2, tips + 1); tipLine.textContent = `Es beginnt mit: ${word.slice(0, tips + 1)} …`; if (tips >= 3) e.currentTarget.disabled = true; } }));
+      };
+      ask();
+    }
+    render();
+  }
+
   /* ================= Zähler & Tagebuch ================= */
   function track(type, n = 1, detail, o = {}) {
     if (!H) return;
@@ -362,6 +466,9 @@ const Extras = (() => {
     claim.disabled = !done || t.claimed;
     claim.onclick = (e) => { e.stopPropagation(); if (t.claimed) return; t.claimed = true; st.tasks = (st.tasks || 0) + 1; save(); const r = claim.getBoundingClientRect(); Zoo.addCoins(task.reward, { x: r.left + r.width / 2, y: r.top }); H.sfx.win(); renderToday(); checkBadges(); };
     setTimeout(markUnclaimed, 0);
+    if (sonderOn()) { const sd = sonder(); box.append(H.el("div", { class: "today-card sonder-card" + (sd.done ? " done" : "") }, H.el("div", { class: "tc-head" }, H.el("span", { class: "tc-pic wheel-pic", text: "🏆" }), H.el("div", {}, H.el("small", { text: "Sonderausgabe" }), H.el("b", { text: "Kalles Jahres-Champion" }))),
+      H.el("p", { text: sd.done ? "Alle drei Prüfungen gemeistert – 600 Taler gewonnen!" : `Drei knifflige Prüfungen, je 200 Taler – zusammen 600 Taler. Geschafft: ${sd.stage} von 3.` }),
+      H.el("button", { class: "btn" + (sd.done ? " btn-soft" : " btn-green"), text: sd.done ? "🏆 Siegerehrung ansehen" : sd.stage ? "Weiter zur nächsten Prüfung" : "🏆 Herausforderung starten", onclick: (e) => { e.stopPropagation(); openSonder(); } }))); }
     if (wheelOn()) { const left = ticketsLeft(); box.append(H.el("div", { class: "today-card wheel-card" }, H.el("div", { class: "tc-head" }, H.el("span", { class: "tc-pic wheel-pic", text: "🎡" }), H.el("div", {}, H.el("small", { text: "Weihnachts-Glücksrad" }), H.el("b", { text: left ? `${left} ${left === 1 ? "Ticket" : "Tickets"} für heute` : "Heute schon gedreht" }))),
       H.el("p", { text: left ? "Dreh am Rad und gewinne bis zu 120 Taler!" : wheelDay().bonus ? "Morgen gibt es ein neues Ticket." : "Mit der Zusatzaufgabe holst du dir noch ein Extra-Ticket." }),
       H.el("button", { class: "btn" + (left ? " btn-green" : " btn-soft"), text: "🎡 Zum Glücksrad", onclick: (e) => { e.stopPropagation(); openWheel(); } }))); }
